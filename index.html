@@ -362,9 +362,10 @@ V.dash=async()=>{
   let soon=[],dues=[];
   if(lvl("contracts")>=1){const cs=await q(sb.from("contracts").select("id,no,apt_id,tenant_name,start_date,end_date,unit_price,units"));const t=today();
     soon=cs.filter(c=>c.end_date>=t&&dayDiff(t,c.end_date)<=14).sort((a,b)=>a.end_date<b.end_date?-1:1);dues=await dueList(7)}
+  cache.dash={d,soon,dues};
   const lu=(S.settings.lock||{}).until;
   const noShares=!((S.settings.partner_shares||{}).periods||[]).length;
-  return `<div class="sechead"><div><h2>ملخص الفترة</h2><p class="sub">من ${dStr(S.from)} إلى ${dStr(S.to)}</p></div></div>
+  return `<div class="sechead"><div><h2>ملخص الفترة</h2><p class="sub">من ${dStr(S.from)} إلى ${dStr(S.to)}</p></div><div class="btns"><button class="btn" data-act="dashPrint">🖨 طباعة الملخص الشامل</button></div></div>
   ${noShares&&isAdmin()?`<div class="banner">لم تُحدد نسب الشركاء بعد، فصافي الربح مش هيتوزع. <button class="btn sm" data-act="tab" data-tab="partners">حدد النسب</button></div>`:""}
   ${lu?`<div class="banner" style="background:var(--surface2);color:var(--muted)">🔒 الحسابات مقفولة لحد ${dStr(lu)}${isAdmin()?"":" — أي تعديل قبل التاريخ ده محتاج مدير النظام"}.</div>`:""}
   ${S.maintOpen?`<div class="banner">فيه ${S.maintOpen} طلب صيانة مفتوح. <button class="btn sm" data-act="tab" data-tab="maintenance">راجعها</button></div>`:""}
@@ -384,6 +385,14 @@ V.dash=async()=>{
    ${lvl("contracts")>=1?`<div class="panel"><h3>عقود تنتهي خلال أسبوعين</h3>${soon.length?`<table>${soon.map(c=>`<tr><td>${esc(lname("apartments",c.apt_id))}</td><td>${esc(c.tenant_name)}</td><td>${dStr(c.end_date)}</td></tr>`).join("")}</table>`:`<div class="muted">لا يوجد</div>`}</div>
    <div class="panel" style="grid-column:1/-1"><h3>أقساط متأخرة ومستحقة خلال 7 أيام</h3>${dues.length?`<div class="tbl-wrap"><table><thead><tr><th>العقد</th><th>المستأجر</th><th>الاستحقاق</th><th class="amt">المطلوب</th><th>الحالة</th><th></th></tr></thead><tbody>${dues.map(({c,r})=>`<tr><td>${esc(c.no)} — ${esc(lname("apartments",c.apt_id))}</td><td>${esc(c.tenant_name)}</td><td>${dStr(r.due)}</td><td class="amt ${r.st==="late"?"neg":""}">${money(r.rem)}</td><td><span class="chip ${ST_CHIP[r.st][1]}">${ST_CHIP[r.st][0]}</span></td><td><div class="btns">${waBtn(c.tenant_phone,reminderText(c,r),"تذكير واتساب")}<button class="btn sm" data-act="sched" data-id="${c.id}">الأقساط</button></div></td></tr>`).join("")}</tbody></table></div>`:`<div class="muted">مفيش أقساط متأخرة أو مستحقة قريب ✔</div>`}</div>`:""}
   </div>`};
+async function dashPrintHtml(){const {d,soon,dues}=cache.dash;const T=moneyT;let cats=[];
+  if(lvl("expenses")>=1){try{const xs=await q(sb.from("expenses").select("type,category,amount").eq("status","approved").gte("date",S.from).lte("date",S.to));const by={};xs.forEach(x=>{const c=x.category||"أخرى";const o=by[c]=by[c]||{co:0,ow:0};x.type==="owner"?o.ow+=+x.amount:o.co+=+x.amount});cats=Object.entries(by).sort((a,b)=>(b[1].co+b[1].ow)-(a[1].co+a[1].ow))}catch(e){}}
+  const row=(l,v,b)=>`<tr${b?' style="font-weight:700"':""}><td>${l}</td><td class="amt">${esc(T(v))}</td></tr>`;
+  return `<h1>الملخص الشامل للفترة</h1><div class="dmeta">${esc(CO().name)} · من ${esc(S.from)} إلى ${esc(S.to)} · طُبع ${esc(today())}</div>
+  <h3>الإيرادات والأرباح</h3><table><tbody>${row(`إجمالي التحصيل (${d.payments_count} دفعة)`,d.gross)}${row("نصيب الملاك",d.gross-d.income)}${row("دخل الشركة (نسبة الإدارة)",d.income)}${row(`رسوم لصالح الشركة (${d.fees_count} إيصال)`,d.fees)}${row(d.commissions!=null?"مصاريف التشغيل + العمولات":"مصاريف الشركة",-d.costs)}${d.commissions!=null?row("منها عمولات",-d.commissions):""}${row("صافي ربح الشركة",d.net,1)}${d.cash_total!=null?row("النقدية في كل الخزن حالياً",d.cash_total):""}</tbody></table>
+  ${cats.length?`<h3>المصروفات المعتمدة حسب البند</h3><table><thead><tr><th>البند</th><th class="amt">على الشركة</th><th class="amt">على الملاك</th><th class="amt">الإجمالي</th></tr></thead><tbody>${cats.map(([c,v])=>`<tr><td>${esc(c)}</td><td class="amt">${esc(T(v.co))}</td><td class="amt">${esc(T(v.ow))}</td><td class="amt">${esc(T(v.co+v.ow))}</td></tr>`).join("")}</tbody><tfoot><tr><td>الإجمالي</td><td class="amt">${esc(T(cats.reduce((s,x)=>s+x[1].co,0)))}</td><td class="amt">${esc(T(cats.reduce((s,x)=>s+x[1].ow,0)))}</td><td class="amt">${esc(T(cats.reduce((s,x)=>s+x[1].co+x[1].ow,0)))}</td></tr></tfoot></table>`:""}
+  ${d.owners_due&&d.owners_due.length?`<h3>مستحقات الملاك حتى ${esc(S.to)}</h3><table><thead><tr><th>المالك</th><th class="amt">الرصيد</th></tr></thead><tbody>${d.owners_due.map(o=>`<tr><td>${esc(o.name)}</td><td class="amt">${esc(T(o.balance))}</td></tr>`).join("")}</tbody></table>`:""}
+  ${soon.length?`<h3>عقود تنتهي خلال أسبوعين</h3><table><thead><tr><th>الشقة</th><th>المستأجر</th><th>تاريخ الانتهاء</th></tr></thead><tbody>${soon.map(c=>`<tr><td>${esc(lname("apartments",c.apt_id))}</td><td>${esc(c.tenant_name)}</td><td>${esc(c.end_date)}</td></tr>`).join("")}</tbody></table>`:""}`}
 async function paidMap(){const r=await q(sb.rpc("contract_paid"));const m={};r.forEach(x=>m[x.contract_id]=+x.paid);return m}
 
 V.contracts=async()=>{
@@ -1304,6 +1313,7 @@ document.addEventListener("click",async e=>{
   else if(act==="pay")await openPayment(null,id);
   else if(act==="newExpense")openExpense(null);
   else if(act==="newAdj")openAdj();
+  else if(act==="dashPrint"){const w=window.open("","_blank");printHtml("الملخص الشامل",await dashPrintHtml(),w)}
   else if(act==="dsort"){const k=b.dataset.k;store.set("dk.sort."+k,sortDir(k)==="desc"?"asc":"desc");await drawTab()}
   else if(act==="paySalary")openExpense({type:"company",category:b.dataset.kind,pay_month:(S.repMonth||S.from.slice(0,7))+"-01"});
   else if(act==="editExpense")openExpense((cache.expenses||[]).find(x=>x.id===id));
