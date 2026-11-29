@@ -907,16 +907,25 @@ async function buildReport(k){const t=today();
       cols:[{h:"الموظف"},{h:"المرتب الأساسي",t:"money"},{h:"مكافآت",t:"money"},{h:"خصومات",t:"money"},{h:"سلف",t:"money"},{h:"مرتب مصروف",t:"money"},{h:"مستحق المرتب",t:"money"},{h:"عمولات الشهر",t:"money"},{h:"عمولات مصروفة",t:"money"},{h:"رصيد العمولات",t:"money"},{h:"إجمالي المستحق",t:"money"}],
       rows:r.map(x=>[x.employee_name,+x.base_salary,+x.bonus,+x.deduction,+x.advances,+x.salary_paid,+x.salary_due,+x.comm_earned,+x.comm_paid,+x.comm_balance,+x.total_due]),
       foot:["الإجمالي",sum("base_salary"),sum("bonus"),sum("deduction"),sum("advances"),sum("salary_paid"),sum("salary_due"),sum("comm_earned"),sum("comm_paid"),sum("comm_balance"),sum("total_due")]}}
-  if(k==="exp_apt"){const xs=await q(sb.from("expenses").select("apt_id,type,category,amount").eq("status","approved").gte("date",S.from).lte("date",S.to));
+  if(k==="exp_apt"){const owners=S.L.owners||[];
+    const filter=`<label class="f" style="flex-direction:row;align-items:center;gap:8px">المالك <select id="repOwnerF" style="width:auto"><option value="">كل الملاك</option>${owners.map(o=>`<option value="${o.id}" ${o.id===S.repOwnerF?"selected":""}>${esc(o.name)}</option>`).join("")}</select></label>`;
+    const ow=S.repOwnerF&&owners.find(o=>o.id===S.repOwnerF)?S.repOwnerF:"";
+    let xs=await q(sb.from("expenses").select("*").eq("status","approved").gte("date",S.from).lte("date",S.to).order("date"));
+    let own={};
+    if(ow){const as=await q(sb.from("apartments").select("id,name,ownership"));as.forEach(a=>own[a.id]=a.ownership||[]);
+      const pct=(a,d)=>{const ps=(own[a]||[]).slice().sort((x,y)=>x.from<y.from?-1:1);let p=null;ps.forEach(x=>{if(x.from<=d)p=x});if(!p)p=ps[0];const sh=p&&(p.shares||[]).find(z=>z.owner_id===ow);return sh?+sh.pct:0};
+      const mine=a=>(own[a]||[]).some(p=>(p.shares||[]).some(z=>z.owner_id===ow));
+      xs=xs.filter(x=>x.apt_id&&mine(x.apt_id));xs.forEach(x=>x.share=x.type==="owner"?r2(+x.amount*pct(x.apt_id,x.date)/100):0)}
     let coll={};if(!hideCo()&&lvl("reports")>=1){try{(await q(sb.rpc("report_apartments",{p_from:S.from,p_to:S.to}))).forEach(x=>coll[x.apt_id]=+x.collected)}catch(e){}}
     const hasColl=Object.keys(coll).length>0;const by={};
-    xs.forEach(x=>{const id=x.apt_id||"_";const o=by[id]=by[id]||{n:0,co:0,ow:0,cat:{}};o.n++;x.type==="owner"?o.ow+=+x.amount:o.co+=+x.amount;const c=x.category||"أخرى";o.cat[c]=(o.cat[c]||0)+(+x.amount)});
+    xs.forEach(x=>{const id=x.apt_id||"_";const o=by[id]=by[id]||{n:0,co:0,ow:0,sh:0,cat:{}};o.n++;x.type==="owner"?o.ow+=+x.amount:o.co+=+x.amount;o.sh+=(x.share||0);const c=x.category||"أخرى";o.cat[c]=(o.cat[c]||0)+(+x.amount)});
     const rows=Object.entries(by).map(([id,o])=>{const tot=o.co+o.ow;const top=Object.entries(o.cat).sort((a,b)=>b[1]-a[1])[0];const c=coll[id];
-      return [id==="_"?"مصروفات عامة (بدون شقة)":lname("apartments",id),o.n,o.co,o.ow,tot,...(hasColl?[c==null?"":+c,c>0?r2(100*tot/c):""]:[]),top?`${top[0]} (${money(top[1])})`:""]}).sort((a,b)=>b[4]-a[4]);
+      return [id==="_"?"مصروفات عامة (بدون شقة)":lname("apartments",id),o.n,o.co,o.ow,tot,...(ow?[r2(o.sh)]:[]),...(hasColl?[c==null?"":+c,c>0?r2(100*tot/c):""]:[]),top?`${top[0]} (${moneyT(top[1])})`:""]}).sort((a,b)=>b[4]-a[4]);
     const sum=i=>r2(rows.reduce((s,r)=>s+(+r[i]||0),0));
-    return {title:"المصروفات المعتمدة حسب الشقة",note:"مرتبة من الأعلى مصروفاً. «نسبة من التحصيل» = إجمالي المصروف ÷ إيجار الشقة المحصّل في نفس الفترة، وبتساعدك تعرف الشقق اللي بتاكل من إيرادها. المصروفات العامة اللي مش على شقة معيّنة ظاهرة في سطر لوحدها.",
-      cols:[{h:"الشقة"},{h:"عدد",t:"num"},{h:"على الشركة",t:"money"},{h:"على الملاك",t:"money"},{h:"الإجمالي",t:"money"},...(hasColl?[{h:"المحصّل",t:"money"},{h:"نسبة من التحصيل",t:"pct"}]:[]),{h:"أكبر بند"}],rows,
-      foot:["الإجمالي",rows.reduce((s,r)=>s+r[1],0),sum(2),sum(3),sum(4),...(hasColl?[sum(5),""]:[]),""]}}
+    const extra=ow&&xs.length?`<h3>تفاصيل مصروفات شقق ${esc(lname("owners",ow))}</h3><div class="tbl-wrap"><table><thead><tr><th>التاريخ</th><th>الشقة</th><th>على حساب</th><th>البند</th><th>الوصف</th><th class="amt">المبلغ</th><th class="amt">نصيب المالك</th></tr></thead><tbody>${xs.map(x=>`<tr><td>${dStr(x.date)}</td><td>${esc(lname("apartments",x.apt_id))}</td><td>${x.type==="owner"?"على الملاك":"على الشركة"}</td><td>${esc(x.category||"")}</td><td class="wrap">${esc(x.descr||"")}</td><td class="amt">${money(x.amount)}</td><td class="amt">${x.share?money(x.share):"—"}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="5">الإجمالي</td><td class="amt">${money(xs.reduce((s,x)=>s+(+x.amount),0))}</td><td class="amt">${money(xs.reduce((s,x)=>s+(x.share||0),0))}</td></tr></tfoot></table></div>`:"";
+    return {title:"المصروفات المعتمدة حسب الشقة"+(ow?" — "+lname("owners",ow):""),filter,extra,note:"مرتبة من الأعلى مصروفاً. «نسبة من التحصيل» = إجمالي المصروف ÷ إيجار الشقة المحصّل في نفس الفترة. "+(ow?"«نصيب المالك» = حصته من مصروفات الإصلاح (على الملاك) حسب نسبة ملكيته، ومصروفات الشركة مش بتتحسب عليه.":"اختار مالك من فوق عشان تشوف شققه بس مع التفاصيل."),
+      cols:[{h:"الشقة"},{h:"عدد",t:"num"},{h:"على الشركة",t:"money"},{h:"على الملاك",t:"money"},{h:"الإجمالي",t:"money"},...(ow?[{h:"نصيب المالك",t:"money"}]:[]),...(hasColl?[{h:"المحصّل",t:"money"},{h:"نسبة من التحصيل",t:"pct"}]:[]),{h:"أكبر بند"}],rows,
+      foot:["الإجمالي",rows.reduce((s,r)=>s+r[1],0),sum(2),sum(3),sum(4),...(ow?[sum(5)]:[]),...(hasColl?[sum(ow?6:5),""]:[]),""]}}
   const cs=await q(sb.rpc("report_contracts"));
   const dur=c=>c.rent_type==="daily"?`${c.days} ليلة`:`${+c.units} شهر (${c.days} يوم)`;
   const stat=c=>c.end_date<t?"منتهي":c.start_date>t?"قادم":"سارٍ";
@@ -957,6 +966,7 @@ document.addEventListener("change",async e=>{
   else if(e.target.id==="aa"){S.aa=e.target.value;await drawTab()}
   else if(e.target.id==="repSel"){S.rep=e.target.value;S.repBox="";store.set("dk.rep",S.rep);await drawTab()}
   else if(e.target.id==="repBox"){S.repBox=e.target.value;await drawTab()}
+  else if(e.target.id==="repOwnerF"){S.repOwnerF=e.target.value;await drawTab()}
   else if(e.target.id==="repOwner"){S.repOwner=e.target.value;await drawTab()}
   else if(e.target.id==="repApt"){S.repApt=e.target.value;await drawTab()}
   else if(e.target.id==="repMonth"){S.repMonth=e.target.value||S.repMonth;await drawTab()}
