@@ -410,7 +410,7 @@ V.payments=async()=>{
   ${table([["إيصال"],["التاريخ"],["العقد"],["المستأجر"],["الطريقة"],["المبلغ","amt"],...(hideCo()?[]:[["للشركة","amt"],["للملاك","amt"]]),["سجّله / الخزنة"],[""]],rows,`<td colspan="5">الإجمالي</td><td class="amt">${money(tot)}</td>${hideCo()?"":`<td class="amt">${money(co)}</td><td class="amt">${money(tot-co)}</td>`}<td colspan="2"></td>`)}`};
 
 V.expenses=async()=>{
-  const [inRange,pending]=await Promise.all([q(sb.from("expenses").select("*").gte("date",S.from).lte("date",S.to).neq("status","pending").order("date",{ascending:false})),q(sb.from("expenses").select("*").eq("status","pending").order("date"))]);
+  const [inRange,pending]=await Promise.all([q(sb.from("expenses").select("*").gte("date",S.from).lte("date",S.to).neq("status","pending").order("date",{ascending:sortDir("exp")==="asc"}).order("created_at",{ascending:sortDir("exp")==="asc"})),q(sb.from("expenses").select("*").eq("status","pending").order("date",{ascending:sortDir("exp")==="asc"}))]);
   cache.expenses=[...inRange,...pending];
   const me=S.user.id,canApprove=flag("approve");
   const typeChip=x=>`<span class="chip ${x.type==="owner"?"copper":""}">${x.type==="owner"?"على الملاك":"على الشركة"}</span>`;
@@ -423,7 +423,7 @@ V.expenses=async()=>{
     <td>${x.status==="approved"?`<span class="chip">معتمد</span>`:x.status==="rejected"?`<span class="chip neg">مرفوض</span>`:`<span class="chip warn">في الانتظار</span>`}</td>${editBtns(x)}</tr>`;
   let tc=0,to=0;inRange.filter(x=>x.status==="approved").forEach(x=>x.type==="owner"?to+=+x.amount:tc+=+x.amount);
   const heads=[["التاريخ"],["على حساب"],["البند"],["الوصف"],["الشقة"],["المبلغ","amt"],["سجّله"],["الحالة"],[""]];
-  return `<div class="sechead"><div><h2>المصروفات</h2><p class="sub">مصاريف التشغيل على الشركة. الإصلاحات الكبيرة على الملاك وتتخصم من مستحقاتهم. المصروف ما بيأثرش على أي حساب غير بعد اعتماده.</p></div>${lvl("expenses")>=2?`<button class="btn primary" data-act="newExpense">+ مصروف</button>`:""}</div>
+  return `<div class="sechead"><div><h2>المصروفات</h2><p class="sub">مصاريف التشغيل على الشركة. الإصلاحات الكبيرة على الملاك وتتخصم من مستحقاتهم. المصروف ما بيأثرش على أي حساب غير بعد اعتماده.</p></div><div class="btns">${sortBtn("exp")}${lvl("expenses")>=2?`<button class="btn primary" data-act="newExpense">+ مصروف</button>`:""}</div></div>
   ${pending.length?`<div class="panel"><h3>في انتظار الاعتماد (${pending.length})</h3>${canApprove?"":`<p class="sub">مصروفاتك دي هتتحسب بعد ما مدير النظام يعتمدها.</p>`}${table(heads,pending.map(line))}</div>`:""}
   ${lvl("expenses")>=1?`<div class="tiles"><div class="tile"><span class="l">معتمد على الشركة في الفترة</span><span class="v">${money(tc)}</span></div><div class="tile"><span class="l">معتمد على الملاك في الفترة</span><span class="v">${money(to)}</span></div></div>
   ${table(heads,inRange.map(line))}`:""}`};
@@ -795,10 +795,10 @@ V.cash=async()=>{
   let stmt="";
   if(sel){const mv=await q(sb.rpc("cash_moves_report",{p_box:sel.id,p_from:S.from,p_to:S.to}));let bal=+sel.opening;
     const rows=mv.map(x=>{bal+=+x.amount;return `<tr><td>${dStr(x.d)}</td><td class="num">${esc(x.doc)}</td><td class="wrap">${esc(x.descr)}</td><td class="amt pos">${x.amount>0?money(x.amount):""}</td><td class="amt neg">${x.amount<0?money(-x.amount):""}</td><td class="amt">${sgn(bal)}</td><td class="muted">${esc(x.by_name||"")}</td></tr>`});
+    const openRow=`<tr><td>${dStr(S.from)}</td><td></td><td>رصيد أول المدة</td><td></td><td></td><td class="amt">${sgn(sel.opening)}</td><td></td></tr>`;
     cache.boxStmt={box:sel,mv};
-    stmt=`<div class="panel" id="stmt"><div class="sechead"><div><h3>حركة ${esc(sel.name)}</h3><p class="sub">من ${dStr(S.from)} إلى ${dStr(S.to)} · كل فلوس دخلت أو خرجت من الخزنة دي</p></div><div class="btns"><button class="btn sm" data-act="boxPrint">طباعة</button><button class="btn sm" data-act="boxCsv">Excel</button></div></div>
-     <div class="tbl-wrap"><table><thead><tr><th>التاريخ</th><th>المستند</th><th>البيان</th><th class="amt">وارد</th><th class="amt">منصرف</th><th class="amt">الرصيد</th><th>بواسطة</th></tr></thead><tbody>
-     <tr><td>${dStr(S.from)}</td><td></td><td>رصيد أول المدة</td><td></td><td></td><td class="amt">${sgn(sel.opening)}</td><td></td></tr>${rows.join("")}</tbody>
+    stmt=`<div class="panel" id="stmt"><div class="sechead"><div><h3>حركة ${esc(sel.name)}</h3><p class="sub">من ${dStr(S.from)} إلى ${dStr(S.to)} · كل فلوس دخلت أو خرجت من الخزنة دي</p></div><div class="btns">${sortBtn("cash")}<button class="btn sm" data-act="boxPrint">طباعة</button><button class="btn sm" data-act="boxCsv">Excel</button></div></div>
+     <div class="tbl-wrap"><table><thead><tr><th>التاريخ</th><th>المستند</th><th>البيان</th><th class="amt">وارد</th><th class="amt">منصرف</th><th class="amt">الرصيد</th><th>بواسطة</th></tr></thead><tbody>${sortDir("cash")==="asc"?openRow+rows.join(""):rows.slice().reverse().join("")+openRow}</tbody>
      <tfoot><tr><td colspan="3">الإجمالي ورصيد آخر المدة</td><td class="amt">${money(sel.inc)}</td><td class="amt">${money(-sel.outg)}</td><td class="amt">${sgn(sel.closing)}</td><td></td></tr></tfoot></table></div></div>`}
   const periodTr=trs.filter(t=>inP(t.date));
   const tiles=sel?`<div class="tiles"><div class="tile"><span class="l">رصيد أول المدة</span><span class="v">${money(sel.opening)}</span></div><div class="tile"><span class="l">وارد في الفترة</span><span class="v pos">${money(sel.inc)}</span></div><div class="tile"><span class="l">منصرف في الفترة</span><span class="v neg">${money(-sel.outg)}</span></div><div class="tile hero"><span class="l">الرصيد — ${esc(sel.name)}</span><span class="v">${money(sel.closing)}</span>${+sel.pending_out?`<span class="l">منه ${esc(moneyT(sel.pending_out))} محوّل ومستني تأكيد</span>`:""}</div></div>`:"";
@@ -838,6 +838,8 @@ const REPORTS=[["cash","حركة الخزن (كل عمليات الفلوس)"],[
 const ownOnly=()=>!isAdmin()&&!!(S.profile&&S.profile.perms&&S.profile.perms.own_only);
 const repAllowed=k=>{const full=!ownOnly()&&!hideCo();if(["owners_d","owner_apts"].includes(k))return full&&lvl("owners")>=1;if(["apt_m","monthly"].includes(k))return full&&lvl("reports")>=1;if(k==="payroll")return full&&lvl("employees")>=1&&flag("commissions");if(k==="exp_apt")return !ownOnly()&&(lvl("expenses")>=1||lvl("reports")>=1);return true};
 const fmtCell=(v,t)=>v==null||v===""?"":t==="money"?money(v):t==="date"?dStr(v):t==="pct"?`<span class="num">${r2(v)}%</span>`:t==="num"?`<span class="num">${esc(v)}</span>`:esc(v);
+const sortDir=k=>store.get("dk.sort."+k)||(k==="exp"?"desc":"asc");
+const sortBtn=k=>`<button class="btn sm" data-act="dsort" data-k="${k}" title="غيّر ترتيب التاريخ">${sortDir(k)==="desc"?"⬇ الأحدث أولاً":"⬆ الأقدم أولاً"}</button>`;
 const mLabel=d=>{const x=String(d).slice(0,7).split("-");const n=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];return n[+x[1]-1]+" "+x[0]};
 const mDiff=(a,b)=>Math.max(0,Math.floor(dayDiff(a,b)/30.44)+1);
 async function buildReport(k){const t=today();
@@ -845,7 +847,8 @@ async function buildReport(k){const t=today();
     const mv=await q(sb.rpc("cash_moves_report",{p_box:one?one.id:null,p_from:S.from,p_to:S.to}));let bal=one?+one.opening:0,inc=0,out=0;
     const rows=mv.map(x=>{bal+=+x.amount;x.amount>0?inc+=+x.amount:out-=+x.amount;return [x.d,x.doc,x.descr,...(one?[]:[x.box_name]),x.amount>0?+x.amount:"",x.amount<0?-x.amount:"",...(one?[r2(bal)]:[]),x.by_name]});
     if(one)rows.unshift([S.from,"","رصيد أول المدة","","",+one.opening,""]);
-    return {title:"حركة الخزن"+(one?" — "+one.name:" — كل الخزن"),filter:boxes.length>1?`<label class="f" style="flex-direction:row;align-items:center;gap:8px">الخزنة <select id="repBox" style="width:auto">${!one||boxes.length>1?`<option value="">كل الخزن</option>`:""}${boxes.map(b=>`<option value="${b.id}" ${one&&one.id===b.id?"selected":""}>${esc(b.name)}</option>`).join("")}</select></label>`:"",
+    if(sortDir("cash")==="desc")rows.reverse();
+    return {title:"حركة الخزن"+(one?" — "+one.name:" — كل الخزن"),filter:sortBtn("cash")+(boxes.length>1?`<label class="f" style="flex-direction:row;align-items:center;gap:8px">الخزنة <select id="repBox" style="width:auto">${!one||boxes.length>1?`<option value="">كل الخزن</option>`:""}${boxes.map(b=>`<option value="${b.id}" ${one&&one.id===b.id?"selected":""}>${esc(b.name)}</option>`).join("")}</select></label>`:""),
       cols:[{h:"التاريخ",t:"date"},{h:"المستند",t:"num"},{h:"البيان"},...(one?[]:[{h:"الخزنة"}]),{h:"وارد",t:"money"},{h:"منصرف",t:"money"},...(one?[{h:"الرصيد",t:"money"}]:[]),{h:"بواسطة"}],rows,
       foot:["الإجمالي","","",...(one?[]:[""]),inc,out,...(one?[r2(bal)]:[]),""],note:one?"":"اختار خزنة واحدة عشان يظهر الرصيد بعد كل حركة."}}
   if(k==="boxes"){const boxes=await q(sb.rpc("cash_boxes",{p_from:S.from,p_to:S.to}));const sum=f=>boxes.reduce((s,b)=>s+(+b[f]),0);
@@ -1291,6 +1294,7 @@ document.addEventListener("click",async e=>{
   else if(act==="pay")await openPayment(null,id);
   else if(act==="newExpense")openExpense(null);
   else if(act==="newAdj")openAdj();
+  else if(act==="dsort"){const k=b.dataset.k;store.set("dk.sort."+k,sortDir(k)==="desc"?"asc":"desc");await drawTab()}
   else if(act==="paySalary")openExpense({type:"company",category:b.dataset.kind,pay_month:(S.repMonth||S.from.slice(0,7))+"-01"});
   else if(act==="editExpense")openExpense((cache.expenses||[]).find(x=>x.id===id));
   else if(act==="approve"){const d=await q(sb.from("expenses").update({status:"approved",reject_reason:null}).eq("id",id).select("id"));if(!d.length)throw new Error("ليس لديك صلاحية الاعتماد");toast("تم اعتماد المصروف");await reloadAll()}
