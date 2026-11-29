@@ -1,0 +1,1372 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>دفتر الشقق</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ================== الإعدادات — غيّر السطرين دول بس ================== */
+const SUPABASE_URL = "https://toyrgdypqpotgevfdwps.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ZPVedFHfCVD6gr_awFTV8g_uQh07LSH";
+/* ====================================================================== */
+</script>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#F2F4F1; --surface:#FFFFFF; --surface2:#F7F9F6; --ink:#17231E; --muted:#5D6B64; --line:#DCE3DE;
+  --accent:#1F6B4F; --accent-ink:#FFFFFF; --accent-soft:#E2EEE8; --copper:#8F5420; --copper-soft:#F5EADF;
+  --pos:#1F7A4D; --neg:#B3261E; --neg-soft:#FBE9E7; --warn:#8A6100; --warn-soft:#FBF1D9;
+  --shadow:0 1px 2px rgba(23,35,30,.06),0 8px 24px rgba(23,35,30,.08);
+  --f-body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif; --f-display:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  color-scheme:dark;--bg:#0F1512;--surface:#17201B;--surface2:#131B17;--ink:#E4ECE7;--muted:#98A79F;--line:#29352F;
+  --accent:#5DBE93;--accent-ink:#0B1410;--accent-soft:#1B3128;--copper:#D69C66;--copper-soft:#2E2319;
+  --pos:#6BCB97;--neg:#F08A80;--neg-soft:#3A1F1C;--warn:#E5B85C;--warn-soft:#34290F;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3);
+}}
+*{box-sizing:border-box}
+html,body{background:var(--bg);margin:0}
+body{color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:inline-block}
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top-in{max-width:1600px;margin:0 auto;padding:12px 16px 0;display:flex;flex-direction:column;gap:10px}
+.brandrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand h1{font-family:var(--f-display);font-weight:700;font-size:24px;margin:0;color:var(--accent)}
+.brand span{color:var(--muted);font-size:13px}
+.userbox{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.period{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.period input{width:140px}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:8px 12px;font:inherit;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap;position:relative}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--neg);color:#fff;font-size:11px;line-height:18px;text-align:center;margin-inline-start:4px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{max-width:1600px;margin:0 auto;padding:20px 16px 60px;display:flex;flex-direction:column;gap:20px}
+h2{font-family:var(--f-display);font-weight:500;font-size:22px;margin:0;text-wrap:balance}
+h3{font-size:16px;margin:0;font-weight:600}
+.sechead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sub{color:var(--muted);font-size:13px;margin:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.tile .l{font-size:12px;color:var(--muted)}
+.tile .v{font-size:22px;font-weight:700}
+.tile.hero{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tile.hero .l{color:var(--accent-ink);opacity:.85}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+td.wrap{white-space:normal;min-width:180px}
+th{font-size:12px;font-weight:600;color:var(--muted);background:var(--surface2)}
+tr:last-child td{border-bottom:0}
+tfoot td{font-weight:700;background:var(--surface2)}
+.amt{text-align:left}
+.pos{color:var(--pos)} .neg{color:var(--neg)} .muted{color:var(--muted)}
+.chip{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--accent-soft);color:var(--accent)}
+.chip.copper{background:var(--copper-soft);color:var(--copper)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.neg{background:var(--neg-soft);color:var(--neg)}
+.chip.gray{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.chip.ok{background:rgba(46,160,100,.16);color:var(--pos)}
+.st-rented td{background:rgba(46,160,100,.09)} .st-ending td{background:var(--warn-soft)} .st-empty td{background:var(--neg-soft)}
+.st-rented td:first-child{box-shadow:inset -4px 0 0 var(--pos)} .st-ending td:first-child{box-shadow:inset -4px 0 0 var(--warn)} .st-empty td:first-child{box-shadow:inset -4px 0 0 var(--neg)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:6px 0 10px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.btn{font:inherit;font-size:14px;font-weight:600;border-radius:8px;padding:7px 14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.danger{color:var(--neg)}
+.btn.sm{padding:3px 10px;font-size:13px;font-weight:500}
+.btn.link{border:0;background:none;padding:2px 4px;color:var(--accent);font-weight:500}
+.btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+td .btns{flex-wrap:nowrap}
+input,select,textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:7px 9px;width:100%}
+textarea{min-height:70px;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+label.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--ink)}
+label.chk input{width:auto;margin-top:5px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.banner{padding:10px 14px;border-radius:8px;font-size:14px;background:var(--warn-soft);color:var(--warn);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.inl{display:flex;flex-wrap:wrap;gap:4px}
+.scrim{position:fixed;inset:0;background:rgba(10,18,14,.45);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto}
+.modal{background:var(--surface);border-radius:12px;box-shadow:var(--shadow);width:100%;max-width:680px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.modal.wide{max-width:880px}
+.modal-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.period-box{border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--surface2)}
+.srow{display:grid;grid-template-columns:1fr 90px auto;gap:6px;align-items:center}
+.err{color:var(--neg);font-size:13px;font-weight:500}
+.permgrid{display:grid;grid-template-columns:1fr 180px;gap:6px 12px;align-items:center}
+.doc{background:#fff;color:#111;border:1px solid var(--line);border-radius:6px;padding:28px 32px;line-height:1.9;font-size:15px}
+.doc h1{font-family:var(--f-display);text-align:center;font-size:22px;margin:0 0 4px}
+.doc .dmeta{text-align:center;color:#555;font-size:13px;margin-bottom:16px}
+.doc h4{margin:16px 0 4px;font-size:15px}
+.doc ol{padding-right:20px;margin:4px 0}
+.doc th{background:#f3f3f3;color:#333}.doc td,.doc th{border:1px solid #ccc;white-space:normal}
+.sigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:24px;margin-top:36px}
+.sigs div{border-top:1px solid #999;padding-top:6px;text-align:center;font-size:14px}
+.center{min-height:80vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.authbox{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:28px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:14px}
+.authbox h1{font-family:var(--f-display);color:var(--accent);margin:0;font-size:30px;text-align:center}
+.btn.wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff;text-decoration:none;display:inline-block}
+.cal{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.crow{display:grid;grid-template-columns:150px 1fr;min-width:1150px;border-bottom:1px solid var(--line)}
+.crow:last-child{border-bottom:0}
+.cname{padding:8px 10px;display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--line);background:var(--surface2);position:sticky;right:0;z-index:2}
+.cgrid{display:grid;grid-auto-rows:40px;align-items:center}
+.chead .cgrid{grid-auto-rows:auto}
+.cd{text-align:center;font-size:12px;padding:4px 0;display:flex;flex-direction:column;color:var(--muted)}.cd b{color:var(--ink)}.cd.fri{background:var(--surface2)}.cd.tod{background:var(--accent-soft);border-radius:6px}.cd.tod b{color:var(--accent)}
+.cc{grid-row:1;height:40px;border-left:1px dashed var(--line)}.cc.free{cursor:pointer}.cc.free:hover{background:var(--accent-soft)}
+.bar{grid-row:1;height:28px;margin:0 2px;border-radius:6px;border:0;font:inherit;font-size:12px;font-weight:600;padding:0 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;z-index:1}
+.bar.now{background:var(--accent);color:var(--accent-ink)}.bar.next{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn)}.bar.past{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.mchart{display:flex;gap:10px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px 8px;margin:8px 0;overflow-x:auto;position:relative}
+.mc{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px}.mc-bars{display:flex;gap:4px;align-items:flex-end;height:120px}
+.mc-bars i,.mc-key i{display:inline-block;width:18px;border-radius:4px 4px 0 0;min-height:2px}.mc-key i{width:10px;height:10px;border-radius:2px;margin-left:4px}
+.b1{background:var(--accent)}.b2{background:var(--ok,#2f9e6b)}.b2.neg{background:var(--danger,#d64545)}.mc-l{font-size:11px;color:var(--muted);white-space:nowrap}
+.mc-key{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--muted);align-self:flex-start;margin-inline-start:auto}
+.legend{display:flex;gap:8px}.legend .bar{display:inline-flex;align-items:center;cursor:default;height:24px}
+.docs{display:flex;flex-wrap:wrap;gap:8px}.doccard{border:1px solid var(--line);border-radius:8px;padding:6px 10px;display:flex;gap:8px;align-items:center;background:var(--surface2)}
+.actgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:14px;z-index:80;max-width:90vw;text-align:center}
+.toast.bad{background:var(--neg);color:#fff}
+.loading{padding:40px;text-align:center;color:var(--muted)}
+@media (max-width:560px){.brand h1{font-size:20px}.period input{width:124px}.tile .v{font-size:19px}.doc{padding:18px}.permgrid{grid-template-columns:1fr 150px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">جاري التحميل…</div></div>
+<div id="modalRoot"></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const r2=n=>Math.round((+n||0)*100)/100;
+const fmtN=n=>r2(n).toLocaleString("en-US",{maximumFractionDigits:2});
+const money=n=>`<span class="num">${fmtN(n)}</span> ج.م`;
+const moneyT=n=>fmtN(n)+" ج.م";
+const sgn=n=>`<span class="${r2(n)<0?"neg":r2(n)>0?"pos":""}">${money(n)}</span>`;
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>iso(new Date());
+const dStr=s=>{if(!s)return "—";const p=String(s).slice(0,10).split("-");return p.length===3?`<span class="num">${p[2]}/${p[1]}/${p[0]}</span>`:`<span class="num">${esc(s)}</span>`};
+const dayDiff=(a,b)=>Math.round((new Date(b+"T00:00")-new Date(a+"T00:00"))/864e5);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const EMAIL_DOMAIN="@shoqaq.app";
+function toast(t,bad){const el=document.createElement("div");el.className="toast"+(bad?" bad":"");el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),bad?4500:2600)}
+function errMsg(e){const m=(e&&(e.message||e.error_description||e.msg))||String(e||"");
+  if(/row-level security|permission denied/i.test(m))return "ليس لديك صلاحية لهذه العملية";
+  if(/foreign key/i.test(m))return "لا يمكن الحذف لوجود بيانات مرتبطة بيه (مثلاً تحصيلات على العقد أو عقود على الشقة)";
+  if(/duplicate key.*no|contracts_no_key/i.test(m))return "رقم العقد ده موجود قبل كده";
+  if(/duplicate key/i.test(m))return "القيمة دي موجودة قبل كده";
+  if(/Invalid login credentials/i.test(m))return "اسم المستخدم أو الباسورد غلط";
+  if(/Failed to fetch|NetworkError/i.test(m))return "مفيش اتصال بالإنترنت أو السيرفر متوقف";
+  if(/check constraint/i.test(m))return "فيه قيمة غير مسموحة، راجع البيانات";
+  return m}
+async function q(p){const {data,error}=await p;if(error)throw error;return data}
+
+/* ---------- state ---------- */
+const S={user:null,profile:null,L:{apartments:[],owners:[],employees:[],partners:[],users:[],cashboxes:[]},pendingTr:0,rep:store.get("dk.rep")||"cash",repBox:"",settings:{company:{},partner_shares:{periods:[]}},
+  tab:store.get("dk.tab")||"dash",from:store.get("dk.from")||"",to:store.get("dk.to")||"",sel:{},pendingCount:0};
+if(!S.from||!S.to){const d=new Date();S.from=iso(new Date(d.getFullYear(),d.getMonth(),1));S.to=iso(new Date(d.getFullYear(),d.getMonth()+1,0))}
+const isAdmin=()=>!!(S.profile&&S.profile.is_admin);
+const lvl=s=>isAdmin()?4:+((S.profile&&S.profile.perms&&S.profile.perms.screens&&S.profile.perms.screens[s])||0);
+const flag=f=>isAdmin()||!!(S.profile&&S.profile.perms&&S.profile.perms[f]);
+const lname=(k,id)=>{const x=(S.L[k]||[]).find(o=>o.id===id);return x?x.name:"—"};
+const inP=d=>d>=S.from&&d<=S.to;
+
+const SCREENS=[["dash","الملخص"],["contracts","العقود"],["payments","التحصيلات"],["fees","الرسوم"],["expenses","المصروفات"],["tenants","المستأجرين"],["apartments","الشقق"],["maintenance","الصيانة"],["owners","الملاك"],["employees","الموظفين"],["partners","الشركاء"],["reports","التقارير"]];
+const FLAGS=[["receive","قبض","تسجيل تحصيلات من المستأجرين"],["disburse","صرف","دفعات للملاك وصرف عمولات ومسحوبات الشركاء"],["approve","اعتماد المصروفات","مصروفاته تتعتمد تلقائياً ويقدر يعتمد أو يرفض مصروفات غيره"],["commissions","العمولات","يشوف ويعدل عمولات الموظفين وكشوفهم"],["all_cash","متابعة كل الخزن","يشوف أرصدة وحركة خزن كل المستخدمين (للمحاسب مثلاً)"],["own_only","يشوف بياناته فقط","العقود والتحصيلات والرسوم والتأمينات والمصروفات والمستأجرين اللي سجّلها هو بس"],["hide_co","إخفاء حصة الشركة والملاك","مايشوفش نسب الشركة والملاك ولا الأرباح ولا كشوف الحسابات"]];
+const LEVELS=[[0,"مخفية"],[1,"عرض فقط"],[2,"عرض وإضافة"],[3,"إضافة وتعديل"],[4,"كل الصلاحيات (مع الحذف)"]];
+const allCash=()=>isAdmin()||flag("all_cash");
+const hideCo=()=>!isAdmin()&&!!(S.profile&&S.profile.perms&&S.profile.perms.hide_co);
+const extraBoxes=()=>((S.profile&&S.profile.perms&&S.profile.perms.boxes)||[]);
+const seeManyBoxes=()=>allCash()||extraBoxes().length>0;
+const ownerOnly=()=>!!(S.profile&&S.profile.owner_id&&!S.profile.is_admin&&!Object.keys((S.profile.perms||{}).screens||{}).length);
+function visibleTabs(){if(ownerOnly())return [["myowner","كشف حسابي"]];
+  const t=SCREENS.filter(([k])=>k==="employees"?lvl(k)>=1&&flag("commissions"):lvl(k)>=1);
+  t.splice(t.length&&t[0][0]==="dash"?1:0,0,["cash",seeManyBoxes()?"الخزن":"خزنتي"]);
+  const ci=t.findIndex(x=>x[0]==="contracts");if(ci>=0)t.splice(ci+1,0,["calendar","التقويم"]);
+  if(isAdmin())t.push(["users","المستخدمين"],["audit","سجل التعديلات"],["settings","الإعدادات"]);return t}
+const myBox=()=>{const b=(S.L.cashboxes||[]).find(x=>x.user_id===S.user.id);return b?b.id:""};
+const boxName=id=>{const b=(S.L.cashboxes||[]).find(x=>x.id===id);return b?b.name:"—"};
+const boxOpts=()=>(S.L.cashboxes||[]).filter(b=>b.active).map(b=>[b.id,b.name]);
+const boxField=()=>isAdmin()?[{k:"cashbox_id",label:"الخزنة",type:"select",req:1,opts:boxOpts,hint:"الخزنة اللي دخلت أو خرجت منها الفلوس"}]:[];
+
+/* ---------- boot ---------- */
+let sb=null;
+async function boot(){
+  if(!window.supabase||/PASTE_/.test(SUPABASE_URL+SUPABASE_KEY)){
+    $("#app").innerHTML=`<div class="center"><div class="authbox"><h1>دفتر الشقق</h1><p>البرنامج محتاج يتربط بقاعدة البيانات. افتح ملف <b>index.html</b> وحط <b>Project URL</b> و<b>المفتاح</b> في أول الملف، زي ما هو مكتوب في دليل التركيب.</p>${!window.supabase?`<p class="err">لم يتم تحميل مكتبة Supabase — تأكد من الاتصال بالإنترنت.</p>`:""}</div></div>`;return}
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+  const {data:{session}}=await sb.auth.getSession();
+  if(session){S.user=session.user;await afterLogin()}else await showAuth();
+}
+async function showAuth(){
+  let needSetup=false;try{needSetup=await q(sb.rpc("setup_needed"))}catch(e){toast(errMsg(e),1)}
+  $("#app").innerHTML=`<div class="center"><form class="authbox" id="authF" novalidate><h1>دفتر الشقق</h1>
+   ${needSetup?`<p class="sub" style="text-align:center">أول تشغيل: اعمل حساب <b>مدير النظام</b>. الحساب ده هيبقى ليه كل الصلاحيات.</p>
+   <label class="f">اسمك<input id="a_name" autocomplete="name"></label>`:`<p class="sub" style="text-align:center">سجّل دخولك</p>`}
+   <label class="f">اسم المستخدم (بالإنجليزي)<input id="a_user" autocomplete="username" autocapitalize="off" dir="ltr"></label>
+   <label class="f">الباسورد<input id="a_pass" type="password" autocomplete="${needSetup?"new-password":"current-password"}" dir="ltr"></label>
+   ${needSetup?`<label class="f">تأكيد الباسورد<input id="a_pass2" type="password" autocomplete="new-password" dir="ltr"></label>`:""}
+   <div id="a_err" class="err"></div><button class="btn primary" id="a_btn">${needSetup?"إنشاء حساب المدير":"دخول"}</button></form></div>`;
+  $("#authF").addEventListener("submit",async e=>{e.preventDefault();const u=$("#a_user").value.trim().toLowerCase(),p=$("#a_pass").value;const er=$("#a_err");er.textContent="";
+    if(!u||!p){er.textContent="اكتب اسم المستخدم والباسورد";return}
+    $("#a_btn").disabled=true;
+    try{
+      if(needSetup){if(p!==$("#a_pass2").value)throw new Error("الباسورد والتأكيد مش زي بعض");
+        await q(sb.rpc("create_first_admin",{p_username:u,p_password:p,p_name:$("#a_name").value.trim()}))}
+      const {data,error}=await sb.auth.signInWithPassword({email:u.includes("@")?u:u+EMAIL_DOMAIN,password:p});if(error)throw error;
+      S.user=data.user;await afterLogin();
+    }catch(err){er.textContent=errMsg(err);$("#a_btn").disabled=false}});
+}
+async function afterLogin(){
+  try{S.profile=await q(sb.from("profiles").select("*").eq("id",S.user.id).maybeSingle())}catch(e){S.profile=null}
+  if(!S.profile||!S.profile.active){$("#app").innerHTML=`<div class="center"><div class="authbox"><h1>دفتر الشقق</h1><p>الحساب ده موقوف أو مش موجود. كلم مدير النظام.</p><button class="btn" id="lo">خروج</button></div></div>`;
+    $("#lo").onclick=logout;return}
+  await refreshShared();
+  const tabs=visibleTabs();if(!tabs.find(t=>t[0]===S.tab))S.tab=tabs.length?tabs[0][0]:"none";
+  shell();await drawTab();
+}
+async function refreshShared(){
+  try{S.L=await q(sb.rpc("lookups"))}catch(e){}
+  try{const rows=await q(sb.from("app_settings").select("*"));rows.forEach(r=>S.settings[r.key]=r.value||{})}catch(e){}
+  try{if(lvl("expenses")>=1||flag("approve")){const {count}=await sb.from("expenses").select("id",{count:"exact",head:true}).eq("status","pending");S.pendingCount=count||0}}catch(e){}
+  try{if(lvl("maintenance")>=1){const {count}=await sb.from("maintenance").select("id",{count:"exact",head:true}).in("status",["open","in_progress"]);S.maintOpen=count||0}}catch(e){S.maintOpen=0}
+  try{let qq=sb.from("cash_transfers").select("id",{count:"exact",head:true}).eq("status","pending");if(!isAdmin())qq=qq.eq("to_cashbox",myBox()||"00000000-0000-0000-0000-000000000000");const {count}=await qq;S.pendingTr=count||0}catch(e){S.pendingTr=0}
+}
+async function logout(){await sb.auth.signOut();location.reload()}
+
+/* ---------- shell ---------- */
+function shell(){
+  const co=S.settings.company||{};
+  $("#app").innerHTML=`<header class="top"><div class="top-in"><div class="brandrow">
+    <div class="brand"><h1>دفتر الشقق</h1><span>${esc(co.name||"")}</span></div>
+    <div class="period"><span>الفترة</span><input type="date" id="pFrom" value="${S.from}"><span>إلى</span><input type="date" id="pTo" value="${S.to}">
+      <select id="pPreset" style="width:auto"><option value="">اختصار…</option><option value="m">هذا الشهر</option><option value="pm">الشهر السابق</option><option value="y">هذه السنة</option><option value="all">كل الفترات</option></select></div>
+    <div class="userbox"><span>${esc(S.profile.full_name||S.profile.username)}${isAdmin()?' <span class="chip">مدير</span>':""}</span><button class="btn sm" data-act="account">حسابي</button><button class="btn sm" data-act="logout">خروج</button></div>
+   </div><nav class="tabs" id="tabs" role="tablist"></nav></div></header><main id="main"></main>`;
+  $("#pFrom").onchange=e=>{if(e.target.value){S.from=e.target.value;savePeriod()}};
+  $("#pTo").onchange=e=>{if(e.target.value){S.to=e.target.value;savePeriod()}};
+  $("#pPreset").onchange=e=>{const p=e.target.value;e.target.value="";if(!p)return;const d=new Date();
+    if(p==="m"){S.from=iso(new Date(d.getFullYear(),d.getMonth(),1));S.to=iso(new Date(d.getFullYear(),d.getMonth()+1,0))}
+    else if(p==="pm"){S.from=iso(new Date(d.getFullYear(),d.getMonth()-1,1));S.to=iso(new Date(d.getFullYear(),d.getMonth(),0))}
+    else if(p==="y"){S.from=iso(new Date(d.getFullYear(),0,1));S.to=iso(new Date(d.getFullYear(),11,31))}
+    else{S.from="2000-01-01";S.to="2100-12-31"}
+    $("#pFrom").value=S.from;$("#pTo").value=S.to;savePeriod()};
+  drawTabs();
+}
+function savePeriod(){store.set("dk.from",S.from);store.set("dk.to",S.to);drawTab()}
+function drawTabs(){$("#tabs").innerHTML=visibleTabs().map(([k,l])=>`<button class="tab" role="tab" aria-selected="${S.tab===k}" data-act="tab" data-tab="${k}">${l}${k==="expenses"&&S.pendingCount&&flag("approve")?`<span class="badge">${S.pendingCount}</span>`:""}${k==="cash"&&S.pendingTr?`<span class="badge">${S.pendingTr}</span>`:""}${k==="maintenance"&&S.maintOpen?`<span class="badge" style="background:var(--warn)">${S.maintOpen}</span>`:""}</button>`).join("")}
+let drawSeq=0;
+async function drawTab(){const seq=++drawSeq;const m=$("#main");if(!m)return;
+  if(!V[S.tab]){m.innerHTML=`<div class="panel"><h3>مفيش شاشات متاحة لحسابك</h3><p class="sub">كلم مدير النظام يديك صلاحيات.</p></div>`;return}
+  if(!m.innerHTML.trim())m.innerHTML=`<div class="loading">جاري التحميل…</div>`;
+  try{const html=await V[S.tab]();if(seq===drawSeq)m.innerHTML=html}
+  catch(e){if(seq===drawSeq)m.innerHTML=`<div class="banner">تعذر التحميل: ${esc(errMsg(e))} <button class="btn sm" data-act="reload">إعادة المحاولة</button></div>`}}
+async function reloadAll(){await refreshShared();drawTabs();await drawTab()}
+
+/* ---------- modal ---------- */
+function modal(html,wide){closeModal();const s=document.createElement("div");s.className="scrim";s.innerHTML=`<div class="modal ${wide?"wide":""}" role="dialog" aria-modal="true">${html}</div>`;
+  s.addEventListener("click",e=>{if(e.target===s||e.target.closest("[data-close]"))closeModal()});$("#modalRoot").appendChild(s);document.body.style.overflow="hidden";
+  const f=s.querySelector("input:not([type=hidden]):not([disabled]),select,textarea");if(f)f.focus({preventScroll:true});return s.querySelector(".modal")}
+function closeModal(){$("#modalRoot").innerHTML="";document.body.style.overflow=""}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+function confirmBox(msg,onYes,note){const m=modal(`<h3>${esc(msg)}</h3><p class="sub">${esc(note||"الحذف نهائي ولا يمكن التراجع عنه.")}</p><div class="btns"><button class="btn primary" id="cy" style="background:var(--neg);border-color:var(--neg)">نعم</button><button class="btn" data-close>إلغاء</button></div>`);
+  m.querySelector("#cy").onclick=()=>{closeModal();onYes()}}
+
+/* ---------- generic form ---------- */
+const optsL=(k,empty)=>()=>[...(empty?[["",empty]]:[]),...(S.L[k]||[]).map(x=>[x.id,x.name])];
+function formModal({title,fields,values,wide,onSave,extraHtml,afterRender}){
+  const v=Object.assign({},values||{});
+  const fh=f=>{const {k,label,type="text",req,opts,full,hint}=f;const val=v[k]??"";let inp;
+    if(type==="select")inp=`<select id="f_${k}">${opts().map(([o,t])=>`<option value="${esc(o)}" ${String(o)===String(val)?"selected":""}>${esc(t)}</option>`).join("")}</select>`;
+    else if(type==="textarea")inp=`<textarea id="f_${k}">${esc(val)}</textarea>`;
+    else if(type==="custom")return `<div style="grid-column:1/-1" id="f_${k}"></div>`;
+    else if(type==="hidden")return `<input type="hidden" id="f_${k}" value="${esc(val)}">`;
+    else inp=`<input id="f_${k}" type="${type}" ${type==="number"?'step="any" inputmode="decimal" dir="ltr"':""} value="${esc(val)}">`;
+    return `<label class="f" ${full||type==="textarea"?'style="grid-column:1/-1"':""}>${label}${req?" *":""}${inp}${hint?`<span class="sub">${hint}</span>`:""}</label>`};
+  const m=modal(`<div class="modal-h"><h3>${title}</h3><button class="btn sm" data-close>إغلاق</button></div>
+    <form id="frm" class="grid2" novalidate>${fields.map(fh).join("")}</form>${extraHtml||""}<div id="ferr" class="err"></div>
+    <div class="btns"><button class="btn primary" id="fsave">حفظ</button><button class="btn" data-close>إلغاء</button></div>`,wide);
+  const g=k=>m.querySelector("#f_"+k);
+  if(afterRender)afterRender(m,g);
+  m.querySelector("#frm").addEventListener("submit",e=>e.preventDefault());
+  m.querySelector("#fsave").onclick=async()=>{const out={};const errs=[];
+    fields.forEach(f=>{if(f.type==="custom")return;let x=g(f.k).value;if(typeof x==="string")x=x.trim();if(f.type==="number")x=x===""?null:+x;if(x==="")x=null;out[f.k]=x;if(f.req&&(x===null||x===undefined))errs.push(f.label)});
+    const er=m.querySelector("#ferr");if(errs.length){er.textContent="اكمل: "+errs.join("، ");return}
+    const btn=m.querySelector("#fsave");btn.disabled=true;er.textContent="";
+    try{const r=await onSave(out,m);if(r===false){btn.disabled=false;return}closeModal();toast("تم الحفظ");await reloadAll();if(r&&r.after)r.after()}
+    catch(e){er.textContent=errMsg(e);btn.disabled=false}};
+  return m;
+}
+async function saveRow(table,id,row){
+  if(id){const d=await q(sb.from(table).update(row).eq("id",id).select("id"));if(!d.length)throw new Error("ليس لديك صلاحية تعديل هذا السجل");return id}
+  const d=await q(sb.from(table).insert(row).select("id").single());return d.id}
+async function delRow(table,id){try{const d=await q(sb.from(table).delete().eq("id",id).select("id"));if(!d.length)throw new Error("ليس لديك صلاحية حذف هذا السجل");toast("تم الحذف");await reloadAll()}catch(e){toast(errMsg(e),1)}}
+
+/* ---------- periods editor (ملكية / شركاء) ---------- */
+function periodsEditor(el,P,pool){
+  const key=pool==="owners"?"owner_id":"partner_id";const who=pool==="owners"?"مالك":"شريك";
+  if(!P.length)P.push({from:"2020-01-01",shares:[{[key]:"",pct:100}]});
+  const sumOf=p=>r2(p.shares.reduce((s,x)=>s+(+x.pct||0),0));
+  const draw=()=>{P.sort((a,b)=>(a.from||"")<(b.from||"")?-1:1);
+    el.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px">${P.map((p,i)=>{const sum=sumOf(p);
+      return `<div class="period-box"><div class="btns" style="justify-content:space-between"><label class="f" style="flex-direction:row;align-items:center;gap:8px">سارية من <input type="date" data-pi="${i}" data-pk="from" value="${esc(p.from)}" style="width:160px"></label>${P.length>1?`<button type="button" class="btn sm danger" data-pdel="${i}">حذف الفترة</button>`:""}</div>
+      ${p.shares.map((s,j)=>`<div class="srow"><select data-pi="${i}" data-sj="${j}" data-sk="${key}"><option value="">— اختر ${who} —</option>${(S.L[pool]||[]).map(o=>`<option value="${o.id}" ${o.id===s[key]?"selected":""}>${esc(o.name)}</option>`).join("")}</select>
+        <input type="number" step="any" inputmode="decimal" dir="ltr" data-pi="${i}" data-sj="${j}" data-sk="pct" value="${esc(s.pct)}" placeholder="%"><button type="button" class="btn sm" data-sdel="${i}:${j}" aria-label="حذف السطر">✕</button></div>`).join("")}
+      <div class="btns" style="justify-content:space-between"><button type="button" class="btn sm" data-sadd="${i}">+ ${who}</button><span class="sumline sub ${sum===100?"pos":"neg"}">المجموع ${sum}%${sum===100?"":" — لازم 100%"}</span></div></div>`}).join("")}
+      <div><button type="button" class="btn sm" data-padd>+ تغيير النسب من تاريخ جديد</button> <span class="sub">لما ${who} يبيع نصيبه أو النسب تتغير، أضف فترة جديدة بدل ما تعدل القديمة، عشان حسابات الشهور اللي فاتت تفضل صح.</span></div>
+      ${!(S.L[pool]||[]).length?`<div class="err">أضف ${pool==="owners"?"الملاك":"الشركاء"} الأول من شاشتهم.</div>`:""}</div>`};
+  el.addEventListener("input",e=>{const t=e.target;if(t.dataset.pi==null)return;const p=P[+t.dataset.pi];
+    if(t.dataset.pk)p.from=t.value;else p.shares[+t.dataset.sj][t.dataset.sk]=t.dataset.sk==="pct"?(t.value===""?"":+t.value):t.value;
+    if(t.dataset.sk==="pct"){const sum=sumOf(p);const sl=t.closest(".period-box").querySelector(".sumline");sl.className="sumline sub "+(sum===100?"pos":"neg");sl.textContent=`المجموع ${sum}%${sum===100?"":" — لازم 100%"}`}});
+  el.addEventListener("change",e=>{if(e.target.dataset.pk)draw()});
+  el.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+    if(t.dataset.sadd!=null){P[+t.dataset.sadd].shares.push({[key]:"",pct:""});draw()}
+    else if(t.dataset.sdel){const [i,j]=t.dataset.sdel.split(":").map(Number);P[i].shares.splice(j,1);if(!P[i].shares.length)P[i].shares.push({[key]:"",pct:""});draw()}
+    else if(t.dataset.pdel!=null){P.splice(+t.dataset.pdel,1);draw()}
+    else if(t.dataset.padd!=null){P.push({from:today(),shares:clone(P[P.length-1].shares)});draw()}});
+  draw();
+}
+function checkPeriods(P,key){for(const p of P){if(!p.from)return "تاريخ بداية كل فترة";const ids=p.shares.map(s=>s[key]);
+  if(ids.some(x=>!x))return "اختيار الاسم في كل سطر";if(new Set(ids).size!==ids.length)return "نفس الاسم متكرر في فترة واحدة";
+  if(r2(p.shares.reduce((s,x)=>s+(+x.pct||0),0))!==100)return "مجموع النسب 100% في كل فترة"}return ""}
+function sharesAt(periods,date){const ps=(periods||[]).filter(p=>p.from).slice().sort((a,b)=>a.from<b.from?-1:1);if(!ps.length)return [];let c=ps[0];for(const p of ps)if(p.from<=date)c=p;return c.shares||[]}
+
+/* ---------- tables ---------- */
+function table(heads,rows,foot){if(!rows.length)return `<div class="tbl-wrap"><div class="empty">لا توجد بيانات</div></div>`;
+  return `<div class="tbl-wrap"><table><thead><tr>${heads.map(h=>`<th class="${h[1]||""}">${h[0]}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody>${foot?`<tfoot><tr>${foot}</tr></tfoot>`:""}</table></div>`}
+const rowBtnsLite=(t,id,more)=>`<td><div class="btns">${more}</div></td>`;
+const rowBtns=(screen,t,id,more="")=>{const b=[more];if(lvl(screen)>=3)b.push(`<button class="btn sm" data-act="edit" data-t="${t}" data-id="${id}">تعديل</button>`);if(lvl(screen)>=4)b.push(`<button class="btn sm danger" data-act="del" data-t="${t}" data-id="${id}">حذف</button>`);return `<td><div class="btns">${b.join("")}</div></td>`};
+const total=c=>r2((+c.unit_price||0)*(+c.units||0));
+function statusOf(c){const t=today();if(c.early_end_date)return ["منتهي مبكراً","copper"];if(c.end_date<t)return ["منتهي","gray"];if(c.start_date>t)return ["قادم","warn"];return ["سارٍ",""]}
+const cache={};
+
+/* ---------- views ---------- */
+const V={};
+V.dash=async()=>{
+  const d=await q(sb.rpc("dashboard",{p_from:S.from,p_to:S.to}));
+  let soon=[],dues=[];
+  if(lvl("contracts")>=1){const cs=await q(sb.from("contracts").select("id,no,apt_id,tenant_name,start_date,end_date,unit_price,units"));const t=today();
+    soon=cs.filter(c=>c.end_date>=t&&dayDiff(t,c.end_date)<=14).sort((a,b)=>a.end_date<b.end_date?-1:1);dues=await dueList(7)}
+  const lu=(S.settings.lock||{}).until;
+  const noShares=!((S.settings.partner_shares||{}).periods||[]).length;
+  return `<div class="sechead"><div><h2>ملخص الفترة</h2><p class="sub">من ${dStr(S.from)} إلى ${dStr(S.to)}</p></div></div>
+  ${noShares&&isAdmin()?`<div class="banner">لم تُحدد نسب الشركاء بعد، فصافي الربح مش هيتوزع. <button class="btn sm" data-act="tab" data-tab="partners">حدد النسب</button></div>`:""}
+  ${lu?`<div class="banner" style="background:var(--surface2);color:var(--muted)">🔒 الحسابات مقفولة لحد ${dStr(lu)}${isAdmin()?"":" — أي تعديل قبل التاريخ ده محتاج مدير النظام"}.</div>`:""}
+  ${S.maintOpen?`<div class="banner">فيه ${S.maintOpen} طلب صيانة مفتوح. <button class="btn sm" data-act="tab" data-tab="maintenance">راجعها</button></div>`:""}
+  ${S.pendingTr?`<div class="banner">فيه ${S.pendingTr} تحويل نقدية مستني تأكيد الاستلام. <button class="btn sm" data-act="tab" data-tab="cash">راجعها</button></div>`:""}
+  ${d.pending_expenses&&flag("approve")?`<div class="banner">فيه ${d.pending_expenses} مصروف مستني اعتمادك. <button class="btn sm" data-act="tab" data-tab="expenses">راجعها</button></div>`:""}
+  <div class="tiles">
+   <div class="tile"><span class="l">إجمالي التحصيل</span><span class="v">${money(d.gross)}</span><span class="sub">${d.payments_count} دفعة</span></div>
+   <div class="tile"><span class="l">نصيب الملاك</span><span class="v">${money(d.gross-d.income)}</span></div>
+   <div class="tile"><span class="l">دخل الشركة (نسبة الإدارة)</span><span class="v">${money(d.income)}</span></div>
+   <div class="tile"><span class="l">رسوم لصالح الشركة</span><span class="v">${money(d.fees)}</span><span class="sub">${d.fees_count} إيصال</span></div>
+   <div class="tile"><span class="l">${d.commissions!=null?"مصاريف التشغيل + العمولات":"مصاريف الشركة"}</span><span class="v neg">${money(d.costs)}</span>${d.commissions!=null?`<span class="sub">منها عمولات ${money(d.commissions)}</span>`:""}</div>
+   <div class="tile hero"><span class="l">صافي ربح الشركة</span><span class="v">${money(d.net)}</span><span class="l">يتوزع على الشركاء</span></div>
+   ${d.cash_total!=null?`<div class="tile"><span class="l">النقدية في كل الخزن الآن</span><span class="v">${money(d.cash_total)}</span><button class="btn link" data-act="tab" data-tab="cash" style="align-self:flex-start;padding:0">متابعة الخزن</button></div>`:""}
+  </div>
+  <div class="grid2">
+   ${d.owners_due?`<div class="panel"><h3>مستحقات الملاك</h3><p class="sub">الرصيد حتى ${dStr(S.to)}</p>${d.owners_due.length?`<table>${d.owners_due.map(o=>`<tr><td><button class="btn link" data-act="goowner" data-id="${o.id}">${esc(o.name)}</button></td><td class="amt">${sgn(o.balance)}</td></tr>`).join("")}</table>`:`<div class="muted">لا توجد مستحقات</div>`}</div>`:""}
+   ${lvl("contracts")>=1?`<div class="panel"><h3>عقود تنتهي خلال أسبوعين</h3>${soon.length?`<table>${soon.map(c=>`<tr><td>${esc(lname("apartments",c.apt_id))}</td><td>${esc(c.tenant_name)}</td><td>${dStr(c.end_date)}</td></tr>`).join("")}</table>`:`<div class="muted">لا يوجد</div>`}</div>
+   <div class="panel" style="grid-column:1/-1"><h3>أقساط متأخرة ومستحقة خلال 7 أيام</h3>${dues.length?`<div class="tbl-wrap"><table><thead><tr><th>العقد</th><th>المستأجر</th><th>الاستحقاق</th><th class="amt">المطلوب</th><th>الحالة</th><th></th></tr></thead><tbody>${dues.map(({c,r})=>`<tr><td>${esc(c.no)} — ${esc(lname("apartments",c.apt_id))}</td><td>${esc(c.tenant_name)}</td><td>${dStr(r.due)}</td><td class="amt ${r.st==="late"?"neg":""}">${money(r.rem)}</td><td><span class="chip ${ST_CHIP[r.st][1]}">${ST_CHIP[r.st][0]}</span></td><td><div class="btns">${waBtn(c.tenant_phone,reminderText(c,r),"تذكير واتساب")}<button class="btn sm" data-act="sched" data-id="${c.id}">الأقساط</button></div></td></tr>`).join("")}</tbody></table></div>`:`<div class="muted">مفيش أقساط متأخرة أو مستحقة قريب ✔</div>`}</div>`:""}
+  </div>`};
+async function paidMap(){const r=await q(sb.rpc("contract_paid"));const m={};r.forEach(x=>m[x.contract_id]=+x.paid);return m}
+
+V.contracts=async()=>{
+  const cs=await q(sb.from("contracts").select("*").order("sign_date",{ascending:false}).order("no",{ascending:false}));cache.contracts=cs;
+  const paid=await paidMap();let comm={};
+  if(flag("commissions")){(await q(sb.from("contract_commissions").select("*"))).forEach(c=>comm[c.contract_id]=c)}cache.comm=comm;
+  const canPay=flag("receive")&&lvl("payments")>=2,canFee=flag("receive")&&lvl("fees")>=2;
+  const rows=cs.map(c=>{const [st,cl]=statusOf(c);const tot=total(c),p=paid[c.id]||0;const cm=comm[c.id];
+    return `<tr><td class="num">${esc(c.no)}</td><td>${esc(lname("apartments",c.apt_id))}</td><td>${esc(c.tenant_name)}</td><td><span class="chip ${cl}">${st}</span></td>
+     <td>${c.rent_type==="daily"?"يومي":"شهري"} · ${esc(+c.units)}</td><td>${dStr(c.start_date)} ← ${dStr(c.end_date)}</td><td class="amt">${money(tot)}</td><td class="amt">${money(p)}</td><td class="amt ${tot-p>0.5?"neg":""}">${money(tot-p)}</td>
+     <td>${c.employee_id?esc(lname("employees",c.employee_id)):"—"}${cm?` <span class="muted">${+cm.pct}%</span>`:""}</td>
+     ${rowBtnsLite("contracts",c.id,`<button class="btn sm" data-act="lease" data-id="${c.id}">العقد</button>${canPay?`<button class="btn sm" data-act="pay" data-id="${c.id}">تحصيل</button>`:""}<button class="btn sm" data-act="sched" data-id="${c.id}">الأقساط</button>${st==="سارٍ"&&lvl("contracts")>=3?`<button class="btn sm warn" data-act="earlyTerm" data-id="${c.id}">إنهاء مبكر</button>`:""}<button class="btn sm" data-act="cMore" data-id="${c.id}">المزيد ▾</button>`)}</tr>`});
+  return `<div class="sechead"><div><h2>عقود الإيجار</h2><p class="sub">كل العقود. قيمة العقد = السعر × المدة.</p></div>${lvl("contracts")>=2?`<button class="btn primary" data-act="newContract">+ عقد جديد</button>`:""}</div>
+  ${table([["رقم"],["الشقة"],["المستأجر"],["الحالة"],["النوع"],["المدة"],["القيمة","amt"],["المحصل","amt"],["الباقي","amt"],["الموظف"],[""]],rows)}`};
+
+V.payments=async()=>{
+  const [ps,cs]=await Promise.all([q(sb.from("payments").select("*").gte("date",S.from).lte("date",S.to).order("date",{ascending:false})),q(sb.from("contracts").select("id,no,apt_id,tenant_name,company_pct,unit_price,units,rent_type"))]);
+  cache.contracts=cs;const byC=Object.fromEntries(cs.map(c=>[c.id,c]));let tot=0,co=0;
+  const rb=p=>`<button class="btn sm" data-act="rcpt" data-kind="payment" data-id="${p.id}">إيصال</button>`;
+  const rows=ps.map(p=>{const c=byC[p.contract_id]||{};const hc=hideCo();const cp=(+p.amount)*(+c.company_pct||0)/100;tot+=+p.amount;co+=cp;
+    return `<tr><td class="num">R-${esc(p.no)}</td><td>${dStr(p.date)}</td><td>${esc(c.no||"—")} — ${esc(lname("apartments",c.apt_id))}</td><td>${esc(c.tenant_name||"")}</td><td>${esc(p.method||"")}</td><td class="amt">${money(p.amount)}</td>${hc?"":`<td class="amt">${money(cp)}</td><td class="amt">${money(p.amount-cp)}</td>`}<td class="muted">${esc(lname("users",p.created_by))}<div class="sub">${esc(boxName(p.cashbox_id))}</div></td>
+    ${flag("receive")?rowBtns("payments","payments",p.id,rb(p)):`<td><div class="btns">${rb(p)}</div></td>`}</tr>`});
+  return `<div class="sechead"><div><h2>التحصيلات (قبض)</h2><p class="sub">${hideCo()?"كل التحصيلات المسجلة.":"كل مبلغ يتقسم تلقائياً: نسبة الشركة، والباقي على ملاك الشقة حسب نسبهم في تاريخ الدفع."}</p></div>${flag("receive")&&lvl("payments")>=2?`<button class="btn primary" data-act="newPayment">+ تسجيل تحصيل</button>`:""}</div>
+  ${table([["إيصال"],["التاريخ"],["العقد"],["المستأجر"],["الطريقة"],["المبلغ","amt"],...(hideCo()?[]:[["للشركة","amt"],["للملاك","amt"]]),["سجّله / الخزنة"],[""]],rows,`<td colspan="5">الإجمالي</td><td class="amt">${money(tot)}</td>${hideCo()?"":`<td class="amt">${money(co)}</td><td class="amt">${money(tot-co)}</td>`}<td colspan="2"></td>`)}`};
+
+V.expenses=async()=>{
+  const [inRange,pending]=await Promise.all([q(sb.from("expenses").select("*").gte("date",S.from).lte("date",S.to).neq("status","pending").order("date",{ascending:false})),q(sb.from("expenses").select("*").eq("status","pending").order("date"))]);
+  cache.expenses=[...inRange,...pending];
+  const me=S.user.id,canApprove=flag("approve");
+  const typeChip=x=>`<span class="chip ${x.type==="owner"?"copper":""}">${x.type==="owner"?"على الملاك":"على الشركة"}</span>`;
+  const editBtns=x=>{const b=[];const own=x.created_by===me;
+    if(x.status==="pending"&&canApprove)b.push(`<button class="btn sm primary" data-act="approve" data-id="${x.id}">اعتماد</button><button class="btn sm danger" data-act="reject" data-id="${x.id}">رفض</button>`);
+    if((x.status==="pending"&&(own||lvl("expenses")>=3))||(canApprove&&lvl("expenses")>=3))b.push(`<button class="btn sm" data-act="editExpense" data-id="${x.id}">تعديل</button>`);
+    if((x.status==="pending"&&own)||(lvl("expenses")>=4&&(x.status!=="approved"||canApprove)))b.push(`<button class="btn sm danger" data-act="del" data-t="expenses" data-id="${x.id}">حذف</button>`);
+    return `<td><div class="btns">${b.join("")}</div></td>`};
+  const line=x=>`<tr><td>${dStr(x.date)}</td><td>${typeChip(x)}</td><td>${esc(x.category||"")}</td><td class="wrap">${esc(x.descr||"")}${x.status==="rejected"&&x.reject_reason?`<div class="sub neg">سبب الرفض: ${esc(x.reject_reason)}</div>`:""}</td><td>${x.apt_id?esc(lname("apartments",x.apt_id)):"—"}</td><td class="amt">${money(x.amount)}</td><td class="muted">${esc(lname("users",x.created_by))}</td>
+    <td>${x.status==="approved"?`<span class="chip">معتمد</span>`:x.status==="rejected"?`<span class="chip neg">مرفوض</span>`:`<span class="chip warn">في الانتظار</span>`}</td>${editBtns(x)}</tr>`;
+  let tc=0,to=0;inRange.filter(x=>x.status==="approved").forEach(x=>x.type==="owner"?to+=+x.amount:tc+=+x.amount);
+  const heads=[["التاريخ"],["على حساب"],["البند"],["الوصف"],["الشقة"],["المبلغ","amt"],["سجّله"],["الحالة"],[""]];
+  return `<div class="sechead"><div><h2>المصروفات</h2><p class="sub">مصاريف التشغيل على الشركة. الإصلاحات الكبيرة على الملاك وتتخصم من مستحقاتهم. المصروف ما بيأثرش على أي حساب غير بعد اعتماده.</p></div>${lvl("expenses")>=2?`<button class="btn primary" data-act="newExpense">+ مصروف</button>`:""}</div>
+  ${pending.length?`<div class="panel"><h3>في انتظار الاعتماد (${pending.length})</h3>${canApprove?"":`<p class="sub">مصروفاتك دي هتتحسب بعد ما مدير النظام يعتمدها.</p>`}${table(heads,pending.map(line))}</div>`:""}
+  ${lvl("expenses")>=1?`<div class="tiles"><div class="tile"><span class="l">معتمد على الشركة في الفترة</span><span class="v">${money(tc)}</span></div><div class="tile"><span class="l">معتمد على الملاك في الفترة</span><span class="v">${money(to)}</span></div></div>
+  ${table(heads,inRange.map(line))}`:""}`};
+
+V.apartments=async()=>{
+  const as=await q(sb.from("apartments").select("*").order("name"));cache.apartments=as;
+  let active={};if(lvl("contracts")>=1){const t=today();(await q(sb.from("contracts").select("apt_id,tenant_name,start_date,end_date").lte("start_date",t).gte("end_date",t))).forEach(c=>active[c.apt_id]=c)}
+  const t=today();
+  const rows=as.map(a=>`<tr class="${active[a.id]?(dayDiff(t,active[a.id].end_date)<=7?"st-ending":"st-rented"):(lvl("contracts")>=1?"st-empty":"")}"><td><b>${esc(a.name)}</b><div class="sub">${esc(a.address||"")}</div></td>${hideCo()?"":`<td><div class="inl">${sharesAt(a.ownership,t).map(s=>`<span class="chip copper">${esc(lname("owners",s.owner_id))} ${esc(s.pct)}%</span>`).join("")}</div>${(a.ownership||[]).length>1?`<div class="sub">${a.ownership.length} فترات ملكية</div>`:""}</td>
+    <td>${+a.company_pct}%</td>`}${lvl("contracts")>=1?`<td>${active[a.id]?`<span class="chip ${dayDiff(t,active[a.id].end_date)<=7?"warn":"ok"}">مؤجرة — ${esc(active[a.id].tenant_name)}${dayDiff(t,active[a.id].end_date)<=7?` · تنتهي بعد ${Math.max(dayDiff(t,active[a.id].end_date),0)} يوم`:""}</span>`:`<span class="chip neg">فاضية</span>`}</td>`:""}
+    ${rowBtns("apartments","apartments",a.id,`${hideCo()?"":`<button class="btn sm" data-act="mgmt" data-id="${a.id}">عقد الإدارة</button>`}<button class="btn sm" data-act="items" data-id="${a.id}">الجرد</button>${lvl("maintenance")>=2?`<button class="btn sm" data-act="mNewApt" data-id="${a.id}">صيانة</button>`:""}`)}</tr>`);
+  return `<div class="sechead"><div><h2>الشقق وملاكها</h2><p class="sub">الشقة ممكن يكون لها أكثر من مالك، ومجموع النسب لازم 100%.</p></div>${lvl("apartments")>=2?`<button class="btn primary" data-act="new" data-t="apartments">+ شقة</button>`:""}</div>
+  ${table([["الشقة"],...(hideCo()?[]:[["الملاك الحاليين"],["نسبة الشركة"]]),...(lvl("contracts")>=1?[["الحالة"]]:[]),[""]],rows)}`};
+
+async function statementsView(party,t,screen,selKey,title,subtitle,cols,note){
+  const [list,sum]=await Promise.all([q(sb.from(t).select("*").order("name")),q(sb.rpc("report_summary",{p_party:party,p_from:S.from,p_to:S.to}))]);
+  cache[t]=list;const bm=Object.fromEntries(sum.map(s=>[s.pid,s]));const z={opening:0,inc:0,outg:0,closing:0};
+  const canPay=flag("disburse");
+  const rows=list.map(p=>{const s=bm[p.id]||z;return `<tr><td><button class="btn link" data-act="sel" data-key="${selKey}" data-id="${p.id}">${esc(p.name)}</button>${p.phone?`<div class="sub num">${esc(p.phone)}</div>`:""}</td>
+    <td class="amt">${sgn(s.opening)}</td><td class="amt">${money(s.inc)}</td><td class="amt">${money(-s.outg)}</td><td class="amt"><b>${sgn(s.closing)}</b></td>
+    ${rowBtns(screen,t,p.id,canPay?`<button class="btn sm" data-act="payout" data-kind="${party}" data-id="${p.id}" data-bal="${s.closing}">${party==="partner"?"مسحوبات":"صرف"}</button>`:"")}</tr>`});
+  let detail="";const sel=S.sel[selKey];const p=list.find(x=>x.id===sel);
+  if(p){const lines=await q(sb.rpc("report_statement",{p_party:party,p_pid:p.id,p_from:S.from,p_to:S.to}));
+    const op=lines.find(l=>l.kind==="opening");const rest=lines.filter(l=>l.kind!=="opening").sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+    let bal=+(op?op.amount:0),inc=0,out=0;
+    const trs=rest.map(l=>{bal+=+l.amount;l.amount>0?inc+=+l.amount:out-=+l.amount;return `<tr><td>${dStr(l.d)}</td><td class="wrap">${esc(l.descr)}</td><td class="amt">${l.amount>0?money(l.amount):""}</td><td class="amt">${l.amount<0?money(-l.amount):""}</td><td class="amt">${sgn(bal)}</td><td><div class="btns">${l.kind==="payout"&&flag("disburse")?`<button class="btn sm" data-act="rcpt" data-kind="payout" data-id="${l.ref_id}">سند</button>`:""}${l.kind==="payout"&&isAdmin()?`<button class="btn sm danger" data-act="del" data-t="payouts" data-id="${l.ref_id}">حذف</button>`:""}</div></td></tr>`});
+    cache.stmt={party,name:p.name,opening:op?+op.amount:0,rest,inc,out,closing:bal};
+    detail=`<div class="panel" id="stmt"><div class="sechead"><div><h3>كشف حساب: ${esc(p.name)}</h3><p class="sub">من ${dStr(S.from)} إلى ${dStr(S.to)} · ${note}</p></div><div class="btns">${party==="owner"&&p.phone?waBtn(p.phone,ownerWaText(),"إرسال واتساب"):""}<button class="btn sm" data-act="printStmt">طباعة الكشف</button><button class="btn sm" data-act="sel" data-key="${selKey}" data-id="">إغلاق</button></div></div>
+     <div class="tbl-wrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th class="amt">له</th><th class="amt">عليه</th><th class="amt">الرصيد</th><th></th></tr></thead><tbody>
+     <tr><td>${dStr(S.from)}</td><td>رصيد أول المدة</td><td class="amt">${+(op?op.amount:0)>0?money(op.amount):""}</td><td class="amt">${+(op?op.amount:0)<0?money(-op.amount):""}</td><td class="amt">${sgn(op?op.amount:0)}</td><td></td></tr>${trs.join("")}</tbody>
+     <tfoot><tr><td colspan="2">إجمالي الفترة ورصيد آخر المدة</td><td class="amt">${money(inc+Math.max(op?+op.amount:0,0))}</td><td class="amt">${money(out+Math.max(-(op?+op.amount:0),0))}</td><td class="amt">${sgn(bal)}</td><td></td></tr></tfoot></table></div></div>`}
+  return {html:`${detail}${table(cols,rows)}`,list};
+}
+V.owners=async()=>{const r=await statementsView("owner","owners","owners","owner","","",[["المالك"],["رصيد أول المدة","amt"],["نصيبه من الإيجار","amt"],["إصلاحات + مدفوع له","amt"],["المستحق له","amt"],[""]],"الرصيد الموجب = مستحق للمالك عند الشركة");
+  return `<div class="sechead"><div><h2>الملاك وكشوف حساباتهم</h2><p class="sub">كشف واحد لكل مالك يجمع نصيبه من كل الشقق. اضغط على الاسم لعرض الكشف.</p></div>${lvl("owners")>=2?`<button class="btn primary" data-act="new" data-t="owners">+ مالك</button>`:""}</div>${r.html}`};
+V.employees=async()=>{const r=await statementsView("employee","employees","employees","employee","","",[["الموظف"],["رصيد سابق","amt"],["عمولات الفترة","amt"],["المصروف له","amt"],["المستحق له","amt"],[""]],"العمولة تُستحق في تاريخ تحرير العقد");
+  return `<div class="sechead"><div><h2>الموظفين وعمولاتهم</h2><p class="sub">العمولة = نسبة الموظف × قيمة العقد، وتُحسب تلقائياً من نسبته الافتراضية.</p></div>${lvl("employees")>=2?`<button class="btn primary" data-act="new" data-t="employees">+ موظف</button>`:""}</div>${r.html}`};
+V.partners=async()=>{const r=await statementsView("partner","partners","partners","partner","","",[["الشريك"],["رصيد سابق","amt"],["نصيبه من الدخل","amt"],["مصاريف + مسحوبات","amt"],["الرصيد","amt"],[""]],"نصيب الشريك من صافي الربح ناقص مسحوباته");
+  const periods=(((S.settings.partner_shares||{}).periods)||[]).slice().sort((a,b)=>a.from<b.from?-1:1);
+  return `<div class="sechead"><div><h2>الشركاء وتوزيع الأرباح</h2><p class="sub">كل دخل ومصروف للشركة يتوزع بالنسب السارية في تاريخه.</p></div><div class="btns">${isAdmin()?`<button class="btn" data-act="shares">تعديل نسب الشركاء</button>`:""}${lvl("partners")>=2?`<button class="btn primary" data-act="new" data-t="partners">+ شريك</button>`:""}</div></div>
+  <div class="panel"><h3>نسب الشركاء عبر الزمن</h3>${periods.length?`<table>${periods.map(p=>`<tr><td>من ${dStr(p.from)}</td><td><div class="inl">${p.shares.map(s=>`<span class="chip">${esc(lname("partners",s.partner_id))} ${esc(s.pct)}%</span>`).join("")}</div></td></tr>`).join("")}</table>`:`<div class="muted">لم تُحدد بعد</div>`}</div>${r.html}`};
+
+V.users=async()=>{
+  const us=await q(sb.from("profiles").select("*").order("created_at"));cache.users=us;
+  const [emps]=await Promise.all([q(sb.from("employees").select("id,name,default_pct").order("name"))]);cache.emps=emps;
+  const rows=us.map(u=>{const sc=u.perms&&u.perms.screens||{};const shown=SCREENS.filter(([k])=>(+sc[k]||0)>0).map(([k,l])=>`${l} (${LEVELS[+sc[k]][1]})`);
+    const fl=FLAGS.filter(([k])=>u.perms&&u.perms[k]).map(([,l])=>`<span class="chip copper">${l}</span>`).join(" ");
+    return `<tr><td><b>${esc(u.full_name||u.username)}</b><div class="sub num">${esc(u.username)}</div></td><td>${u.is_admin?`<span class="chip">مدير النظام</span>`:!u.active?`<span class="chip neg">موقوف</span>`:u.owner_id?`<span class="chip copper">مالك: ${esc(lname("owners",u.owner_id))}</span>`:`<span class="chip gray">مستخدم</span>`}</td>
+     <td>${u.employee_id?esc(lname("employees",u.employee_id)):"—"}</td><td class="wrap">${u.is_admin?"كل الصلاحيات":`${shown.join("، ")||"—"}<div class="inl" style="margin-top:4px">${fl}</div>`}</td>
+     <td><div class="btns"><button class="btn sm" data-act="editUser" data-id="${u.id}">الصلاحيات</button><button class="btn sm" data-act="resetPw" data-id="${u.id}">باسورد جديد</button>${u.id!==S.user.id?`<button class="btn sm danger" data-act="delUser" data-id="${u.id}">حذف</button>`:""}</div></td></tr>`});
+  return `<div class="sechead"><div><h2>المستخدمين والصلاحيات</h2><p class="sub">كل مستخدم يدخل باسم مستخدم وباسورد. الصلاحيات بتتطبق على السيرفر نفسه، مش بس بتستخبى من الشاشة.</p></div><button class="btn primary" data-act="newUser">+ مستخدم</button></div>
+  ${table([["المستخدم"],["النوع"],["الموظف المرتبط"],["الصلاحيات"],[""]],rows)}`};
+
+V.settings=async()=>{const c=S.settings.company||{};
+  return `<h2>الإعدادات</h2>
+  <div class="panel"><h3>بيانات الشركة (تظهر في العقود)</h3><div class="grid2">
+   <label class="f">اسم الشركة<input id="s_name" value="${esc(c.name||"")}"></label><label class="f">الممثل القانوني<input id="s_rep" value="${esc(c.rep||"")}"></label>
+   <label class="f">رقم السجل التجاري<input id="s_cr" value="${esc(c.cr||"")}"></label><label class="f">المدينة<input id="s_city" value="${esc(c.city||"")}" placeholder="القاهرة"></label>
+   <label class="f" style="grid-column:1/-1">العنوان<input id="s_address" value="${esc(c.address||"")}"></label>
+   <label class="f">صرف مستحقات الملاك خلال (أيام)<input id="s_payDays" type="number" dir="ltr" value="${esc(c.payDays||10)}"></label>
+   <label class="f">سعر كيلووات الكهرباء (ج.م)<input id="s_kwh" type="number" step="any" dir="ltr" value="${esc(c.kwh||"")}"><span class="sub">بيستخدم لحساب رسوم الكهرباء من قراءة العداد</span></label></div>
+   <div><button class="btn primary" data-act="saveCompany">حفظ بيانات الشركة</button></div></div>
+  <div class="panel"><h3>🔒 قفل الحسابات</h3><p class="sub">بعد ما تقفل شهر وتسلّم الملاك كشوفهم، اقفل الحسابات لحد آخر يوم فيه. بعد القفل محدش غير مدير النظام يقدر يضيف أو يعدّل أو يمسح أي حركة فلوس أو عقد تاريخها قبل التاريخ ده.</p>
+   <div class="btns"><input type="date" id="s_lock" value="${esc((S.settings.lock||{}).until||"")}" style="width:auto"><button class="btn primary" data-act="saveLock">حفظ القفل</button>${(S.settings.lock||{}).until?`<button class="btn" data-act="clearLock">إلغاء القفل</button>`:""}</div>
+   ${(S.settings.lock||{}).until?`<p>مقفول حالياً لحد <b>${dStr(S.settings.lock.until)}</b></p>`:`<p class="muted">مفيش قفل حالياً</p>`}</div>
+  <div class="panel"><h3>⚖️ حد اعتماد المصروف</h3><p class="sub">أي مصروف أكبر من المبلغ ده يستنى اعتماد مدير النظام، حتى لو المستخدم عنده صلاحية "اعتماد المصروفات". اكتب 0 لإلغاء الحد.</p>
+   <div class="btns"><input type="number" id="s_explim" dir="ltr" value="${esc((S.settings.expense_limit||{}).amount||0)}" style="width:160px"><button class="btn primary" data-act="saveExpLimit">حفظ الحد</button></div></div>
+  <div class="panel"><h3>نسخة احتياطية</h3><p class="sub">الخطة المجانية في Supabase مفيهاش نسخ احتياطي تلقائي. حمّل نسخة كل أسبوع واحتفظ بيها عندك.</p><div><button class="btn" data-act="backup">تحميل نسخة احتياطية الآن</button></div></div>`};
+
+/* ---------- forms per entity ---------- */
+const F={
+  owners:{title:"مالك",fields:[{k:"name",label:"الاسم",req:1},{k:"phone",label:"التليفون"},{k:"nid",label:"الرقم القومي / جواز السفر"},{k:"address",label:"العنوان"},{k:"notes",label:"ملاحظات",type:"textarea"}],adminFields:[{k:"opening_balance",label:"رصيد أول المدة",type:"number",hint:"المبلغ المستحق للمالك قبل بداية استخدام البرنامج (موجب = مستحق له)"},{k:"opening_date",label:"تاريخ رصيد أول المدة",type:"date",hint:"التاريخ الذي يبدأ منه رصيد أول المدة"}]},
+  employees:{title:"موظف",fields:[{k:"name",label:"الاسم",req:1},{k:"phone",label:"التليفون"},{k:"default_pct",label:"نسبة العمولة من قيمة العقد %",type:"number",req:1,hint:"بتتطبق تلقائياً على كل عقد يعمله الموظف"},{k:"base_salary",label:"المرتب الأساسي الشهري",type:"number",hint:"اتركه فاضي لو بياخد عمولة بس"},{k:"notes",label:"ملاحظات",type:"textarea"}]},
+  partners:{title:"شريك",fields:[{k:"name",label:"الاسم",req:1},{k:"phone",label:"التليفون"},{k:"notes",label:"ملاحظات",type:"textarea"}],adminFields:[{k:"opening_balance",label:"رصيد أول المدة",type:"number",hint:"المبلغ المستحق للشريك قبل بداية استخدام البرنامج (موجب = مستحق له)"},{k:"opening_date",label:"تاريخ رصيد أول المدة",type:"date",hint:"التاريخ الذي يبدأ منه رصيد أول المدة"}]},
+  apartments:{title:"شقة",wide:1,fields:[{k:"name",label:"اسم الشقة / الكود",req:1},{k:"address",label:"العنوان"},{k:"floor",label:"الدور"},{k:"rooms",label:"عدد الغرف",type:"number"},{k:"company_pct",label:"نسبة الشركة %",type:"number",req:1},{k:"notes",label:"ملاحظات",type:"textarea"},{k:"ownership",type:"custom"}]}
+};
+function openEntity(t,rec){const f=F[t];const P=clone((rec&&rec.ownership)||[]);
+  const fields=[...f.fields,...(isAdmin()&&f.adminFields?f.adminFields:[])];
+  formModal({title:`${rec&&rec.id?"تعديل":"إضافة"} ${f.title}`,fields,values:rec||{company_pct:20},wide:f.wide,
+    afterRender:(m,g)=>{if(t==="apartments"){g("ownership").innerHTML=`<label class="f">الملاك ونسبهم *</label><div id="perEd"></div>`;periodsEditor(m.querySelector("#perEd"),P,"owners")}},
+    onSave:async out=>{if(t==="apartments"){const e=checkPeriods(P,"owner_id");if(e)throw new Error("راجع: "+e);out.ownership=P}
+      if(["owners","partners"].includes(t)&&out.opening_balance==null)out.opening_balance=0;
+      if(!["owners","partners"].includes(t)){delete out.opening_balance;delete out.opening_date;}
+      await saveRow(t,rec&&rec.id,out)}})}
+
+function nextNo(cs){const y=new Date().getFullYear();const n=(cs||[]).filter(c=>String(c.no||"").startsWith(y+"-")).map(c=>+String(c.no).split("-")[1]||0);return `${y}-${String((n.length?Math.max(...n):0)+1).padStart(3,"0")}`}
+async function openContract(rec,pre){
+  const showComm=flag("commissions");let emps=[];if(showComm){try{emps=await q(sb.from("employees").select("id,name,default_pct").order("name"))}catch(e){}}
+  const cs=cache.contracts||await q(sb.from("contracts").select("no"));
+  let tenants=[];try{tenants=await q(sb.from("tenants").select("id,name,nid,phone,nat,blacklisted,blacklist_reason").order("name"))}catch(e){}
+  const cm=rec&&cache.comm&&cache.comm[rec.id];
+  const v=Object.assign({sign_date:today(),rent_type:"monthly",start_date:today(),no:nextNo(cs)},pre||{},rec||{});if(cm)v.comm_pct=+cm.pct;
+  if(pre&&pre.employee_id&&showComm){const e=emps.find(x=>x.id===pre.employee_id);if(e)v.comm_pct=+e.default_pct}
+  const fields=[{k:"no",label:"رقم العقد",req:1},{k:"sign_date",label:"تاريخ التحرير",type:"date",req:1},{k:"apt_id",label:"الشقة",type:"select",req:1,opts:optsL("apartments","— اختر الشقة —")},
+    {k:"tenant_pick",label:"مستأجر مسجّل قبل كده",type:"select",opts:()=>[["","— مستأجر جديد —"],...tenants.map(t=>[t.id,`${t.blacklisted?"⛔ ":""}${t.name}${t.phone?" — "+t.phone:""}${t.nid?" — "+t.nid:""}`])],full:1},
+    {k:"tenant_id",type:"hidden"},
+    {k:"tenant_name",label:"اسم المستأجر",req:1},{k:"tenant_nid",label:"الرقم القومي / الجواز"},{k:"tenant_phone",label:"تليفون المستأجر",hint:"مهم عشان رسايل الواتساب"},{k:"tenant_nat",label:"الجنسية"},
+    {k:"rent_type",label:"نوع الإيجار",type:"select",req:1,opts:()=>[["monthly","شهري"],["daily","يومي"]]},{k:"start_date",label:"من تاريخ",type:"date",req:1},{k:"end_date",label:"إلى تاريخ",type:"date",req:1},
+    {k:"unit_price",label:"السعر (للشهر / لليلة)",type:"number",req:1},{k:"units",label:"عدد الشهور / الليالي",type:"number",req:1},{k:"deposit",label:"مبلغ التأمين",type:"number"},
+    ...(hideCo()?[]:[{k:"company_pct",label:"نسبة الشركة من الإيجار %",type:"number",hint:"لو سبتها فاضية هتتاخد من إعدادات الشقة"}])];
+  if(showComm)fields.push({k:"employee_id",label:"الموظف صاحب العقد",type:"select",opts:()=>[["","— بدون عمولة —"],...emps.map(e=>[e.id,e.name])]},{k:"comm_pct",label:"عمولة الموظف %",type:"number",hint:"بتتملى تلقائياً من نسبة الموظف"});
+  fields.push({k:"notes",label:"شروط إضافية",type:"textarea"});
+  if(v.tenant_id)v.tenant_pick=v.tenant_id;
+  formModal({title:`${rec?"تعديل":pre&&pre._renew?"تجديد":"إضافة"} عقد إيجار`,fields,values:v,wide:1,
+    extraHtml:`<div id="blw" class="banner" hidden style="background:var(--neg-soft);color:var(--neg)"></div><div id="calc" class="sub"></div>${!showComm?`<p class="sub">العقد هيتسجل باسمك (${esc(S.profile.full_name||S.profile.username)}).</p>`:""}`,
+    afterRender:(m,g)=>{
+      const recalc=()=>{const tot=r2((+g("unit_price").value||0)*(+g("units").value||0));const hc=hideCo();const co=hc?0:(+g("company_pct").value||(+((S.L.apartments.find(a=>a.id===g("apt_id").value)||{}).company_pct)||0));
+        m.querySelector("#calc").innerHTML=`قيمة العقد: <b>${money(tot)}</b>${hc?"":` · نسبة الشركة ${co}% = ${money(tot*co/100)}`}${showComm&&g("comm_pct").value?` · عمولة الموظف ${money(tot*(+g("comm_pct").value)/100)}`:""}`};
+      const autoUnits=()=>{const s=g("start_date").value,e=g("end_date").value;if(!s||!e)return;const d=dayDiff(s,e);if(d<=0)return;g("units").value=g("rent_type").value==="daily"?d:Math.max(1,Math.round((d+1)/30.44))};
+      ["start_date","end_date","rent_type"].forEach(k=>g(k).addEventListener("change",()=>{autoUnits();recalc()}));
+      g("apt_id").addEventListener("change",()=>{const a=S.L.apartments.find(a=>a.id===g("apt_id").value);if(a&&!hideCo())g("company_pct").value=+a.company_pct;recalc()});
+      if(showComm)g("employee_id").addEventListener("change",()=>{const e=emps.find(x=>x.id===g("employee_id").value);g("comm_pct").value=e?+e.default_pct:"";recalc()});
+      const warn=()=>{const t=tenants.find(x=>x.id===g("tenant_id").value);const w=m.querySelector("#blw");w.hidden=!(t&&t.blacklisted);if(t&&t.blacklisted)w.textContent=`⛔ المستأجر ده عليه ملاحظة: ${t.blacklist_reason||"بدون سبب مكتوب"}.${isAdmin()?"":" العقد محتاج موافقة مدير النظام."}`};
+      g("tenant_pick").addEventListener("change",()=>{const t=tenants.find(x=>x.id===g("tenant_pick").value);g("tenant_id").value=t?t.id:"";
+        if(t){g("tenant_name").value=t.name;g("tenant_nid").value=t.nid||"";g("tenant_phone").value=t.phone||"";g("tenant_nat").value=t.nat||""}warn()});
+      warn();
+      ["unit_price","units",...(hideCo()?[]:["company_pct"]),...(showComm?["comm_pct"]:[])].forEach(k=>g(k).addEventListener("input",recalc));recalc()},
+    onSave:async out=>{if(out.end_date<out.start_date)throw new Error("تاريخ النهاية قبل البداية");
+      const commPct=out.comm_pct;delete out.comm_pct;delete out.tenant_pick;if(!showComm)delete out.employee_id;
+      if(out.deposit==null)out.deposit=0;
+      const id=await saveRow("contracts",rec&&rec.id,out);
+      if(showComm){if(out.employee_id)await q(sb.from("contract_commissions").upsert({contract_id:id,employee_id:out.employee_id,pct:commPct||0}));
+        else await q(sb.from("contract_commissions").delete().eq("contract_id",id))}}});
+}
+async function openPayment(rec,preContract){
+  const cs=await q(sb.from("contracts").select("id,no,apt_id,tenant_name,unit_price,units,rent_type").order("sign_date",{ascending:false}));
+  const v=Object.assign({date:today(),method:"كاش",cashbox_id:myBox()},rec||{});
+  if(preContract){const c=cs.find(x=>x.id===preContract);const paid=(await paidMap())[preContract]||0;const rem=r2(total(c)-paid);v.contract_id=preContract;v.amount=c.rent_type==="monthly"?Math.min(+c.unit_price,rem)||rem:rem}
+  formModal({title:`${rec?"تعديل":"تسجيل"} تحصيل`,values:v,fields:[
+    {k:"contract_id",label:"العقد",type:"select",req:1,opts:()=>[["","— اختر العقد —"],...cs.map(c=>[c.id,`${c.no} — ${lname("apartments",c.apt_id)} — ${c.tenant_name}`])]},
+    {k:"date",label:"التاريخ",type:"date",req:1},{k:"amount",label:"المبلغ",type:"number",req:1},
+    {k:"method",label:"طريقة الدفع",type:"select",opts:METHODS},...boxField(),{k:"note",label:"ملاحظة"}],
+    onSave:async out=>{if(!(out.amount>0))throw new Error("المبلغ لازم يكون أكبر من صفر");const id=await saveRow("payments",rec&&rec.id,out);if(!rec)return {after:()=>askPrint("payment",id,"إيصال الاستلام")}}})}
+function openExpense(rec){
+  const v=Object.assign({date:today(),type:"company",cashbox_id:myBox()},rec||{});
+  formModal({title:`${rec&&rec.id?"تعديل":"إضافة"} مصروف`,values:v,fields:[
+    {k:"date",label:"التاريخ",type:"date",req:1},{k:"type",label:"على حساب",type:"select",req:1,opts:()=>[["company","الشركة (مصاريف تشغيل)"],["owner","الملاك (إصلاحات كبيرة)"]]},
+    {k:"apt_id",label:"الشقة",type:"select",opts:optsL("apartments","— بدون —")},
+    {k:"category",label:"البند",type:"select",opts:()=>["نظافة","كهرباء","مياه","غاز","إنترنت","صيانة بسيطة","مرتبات","سلف موظفين","إيجار مكتب","إعلانات","إصلاح كبير","أخرى"].map(x=>[x,x])},
+    {k:"employee_id",label:"الموظف (للمرتب / السلفة)",type:"select",opts:optsL("employees","— بدون —")},{k:"pay_month",label:"عن شهر (أي يوم فيه — للمرتب / السلفة)",type:"date"},{k:"amount",label:"المبلغ",type:"number",req:1},...boxField(),{k:"descr",label:"الوصف",full:1}],
+    extraHtml:flag("approve")?"":`<p class="sub">المصروف هيتسجل "في الانتظار" لحد ما مدير النظام يعتمده.</p>`,
+    onSave:async out=>{if(out.type==="owner"&&!out.apt_id)throw new Error("اختار الشقة لمصروف الملاك");if(!(out.amount>0))throw new Error("المبلغ لازم يكون أكبر من صفر");
+      const sal=out.category==="مرتبات"||out.category==="سلف موظفين";if(sal&&(!out.employee_id||!out.pay_month))throw new Error("المرتب والسلفة لازم تختار الموظف والشهر");if(sal&&out.type!=="company")throw new Error("المرتب والسلفة لازم تكون على حساب الشركة");
+      if(!sal){out.employee_id=null;out.pay_month=null}else out.pay_month=out.pay_month.slice(0,7)+"-01";
+      await saveRow("expenses",rec&&rec.id,out)}})}
+function openAdj(){formModal({title:"مكافأة / خصم على مرتب",values:{month:today(),kind:"bonus"},fields:[{k:"employee_id",label:"الموظف",type:"select",req:1,opts:optsL("employees","— اختر —")},{k:"month",label:"عن شهر (أي يوم فيه)",type:"date",req:1},{k:"kind",label:"النوع",type:"select",req:1,opts:()=>[["bonus","مكافأة (تزيد المرتب)"],["deduction","خصم (ينقص المرتب)"]]},{k:"amount",label:"المبلغ",type:"number",req:1},{k:"note",label:"السبب",full:1}],
+    onSave:async out=>{if(!(out.amount>0))throw new Error("المبلغ لازم يكون أكبر من صفر");out.month=out.month.slice(0,7)+"-01";await saveRow("payroll_adj",null,out)}})}
+function openPayout(kind,pid,bal){const colN={owner:"owners",employee:"employees",partner:"partners"}[kind];const lbl={owner:"دفعة للمالك",employee:"صرف عمولة",partner:"مسحوبات شريك"}[kind];
+  formModal({title:`${lbl} — ${esc(lname(colN,pid))}`,values:{date:today(),amount:bal>0?r2(bal):"",cashbox_id:myBox()},fields:[{k:"date",label:"التاريخ",type:"date",req:1},{k:"amount",label:"المبلغ",type:"number",req:1},...boxField(),{k:"note",label:"ملاحظة (طريقة الدفع، رقم التحويل…)",full:1}],
+    extraHtml:`<p class="sub">الرصيد الحالي: ${money(bal)}</p>`,
+    onSave:async out=>{if(!(out.amount>0))throw new Error("المبلغ لازم يكون أكبر من صفر");out.kind=kind;out.person_id=pid;const id=await saveRow("payouts",null,out);return {after:()=>askPrint("payout",id,"سند الصرف")}}})}
+function sharesForm(){const P=clone(((S.settings.partner_shares||{}).periods)||[]);
+  const m=modal(`<div class="modal-h"><h3>نسب الشركاء</h3><button class="btn sm" data-close>إغلاق</button></div><div id="perEd"></div><div id="ferr" class="err"></div><div class="btns"><button class="btn primary" id="fsave">حفظ</button><button class="btn" data-close>إلغاء</button></div>`,1);
+  periodsEditor(m.querySelector("#perEd"),P,"partners");
+  m.querySelector("#fsave").onclick=async()=>{const e=checkPeriods(P,"partner_id");if(e){m.querySelector("#ferr").textContent="راجع: "+e;return}
+    try{await q(sb.from("app_settings").update({value:{periods:P}}).eq("key","partner_shares"));closeModal();toast("تم الحفظ");await reloadAll()}catch(err){m.querySelector("#ferr").textContent=errMsg(err)}}}
+
+/* ---------- users ---------- */
+function userForm(u){
+  const isNew=!u;const perms=clone((u&&u.perms)||{screens:{}});perms.screens=perms.screens||{};
+  const emps=cache.emps||[];
+  const m=modal(`<div class="modal-h"><h3>${isNew?"مستخدم جديد":"صلاحيات: "+esc(u.full_name||u.username)}</h3><button class="btn sm" data-close>إغلاق</button></div>
+   <div class="grid2">
+    <label class="f">الاسم${isNew?" *":""}<input id="u_name" value="${esc(u?u.full_name:"")}"></label>
+    ${isNew?`<label class="f">اسم المستخدم (بالإنجليزي) *<input id="u_user" dir="ltr" autocapitalize="off" autocomplete="off"></label><label class="f">الباسورد *<input id="u_pass" dir="ltr" autocomplete="new-password"></label>`:`<label class="f">اسم المستخدم<input value="${esc(u.username)}" disabled dir="ltr"></label>`}
+    <label class="f">حساب مالك (يشوف كشفه وشققه بس)<select id="u_owner"><option value="">— لا —</option>${(S.L.owners||[]).map(o=>`<option value="${o.id}" ${u&&u.owner_id===o.id?"selected":""}>${esc(o.name)}</option>`).join("")}</select></label>
+    <label class="f">مرتبط بموظف (لحساب عمولاته)<select id="u_emp"><option value="">— لا —</option>${emps.map(e=>`<option value="${e.id}" ${u&&u.employee_id===e.id?"selected":""}>${esc(e.name)} (${+e.default_pct}%)</option>`).join("")}</select></label>
+   </div>
+   <label class="chk"><input type="checkbox" id="u_admin" ${u&&u.is_admin?"checked":""}><span><b>مدير النظام</b> <span class="sub">كل الصلاحيات، وإدارة المستخدمين والإعدادات</span></span></label>
+   ${!isNew?`<label class="chk"><input type="checkbox" id="u_active" ${u.active?"checked":""}><span><b>الحساب مفعّل</b> <span class="sub">شيل العلامة لإيقاف الحساب من غير ما تحذفه</span></span></label>`:""}
+   <div id="permBox" class="panel" style="padding:12px">
+    <div class="btns"><span class="sub">قوالب سريعة:</span><button type="button" class="btn sm" data-preset="sales">مبيعات</button><button type="button" class="btn sm" data-preset="acct">محاسب</button><button type="button" class="btn sm" data-preset="gacct">محاسب عام</button><button type="button" class="btn sm" data-preset="view">مشاهدة فقط</button></div>
+    <h3>الشاشات</h3><div class="permgrid">${SCREENS.map(([k,l])=>`<span>${l}</span><select data-scr="${k}">${LEVELS.map(([n,t])=>`<option value="${n}" ${(+perms.screens[k]||0)===n?"selected":""}>${t}</option>`).join("")}</select>`).join("")}</div>
+    <h3>صلاحيات الفلوس والبيانات</h3>${FLAGS.map(([k,l,d])=>`<label class="chk"><input type="checkbox" data-flag="${k}" ${perms[k]?"checked":""}><span><b>${l}</b> <span class="sub">${d}</span></span></label>`).join("")}
+    <h3>خزن إضافية يقدر يتابعها</h3><p class="sub">كل مستخدم يشوف خزنته هو. علّم هنا على أي خزن تانية عايزه يتابعها (عرض فقط). ماتحتاجش تعلّم لو فعّلت "متابعة كل الخزن".</p>${(S.L.cashboxes||[]).filter(b=>b.active&&(!u||b.user_id!==u.id)).map(b=>`<label class="chk"><input type="checkbox" data-box="${b.id}" ${(perms.boxes||[]).includes(b.id)?"checked":""}><span><b>${esc(b.name)}</b></span></label>`).join("")||`<p class="sub">مفيش خزن تانية.</p>`}
+    <p class="sub">لو الموظف مالوش صلاحية "العمولات"، خانة العمولة مش هتظهر له في العقد، والعقد يتسجل باسمه وعمولته تتحسب من نسبته الافتراضية.</p>
+    <p class="sub">كل مستخدم ليه خزنة باسمه بتتعمل تلقائياً، وكل فلوس يستلمها أو يصرفها بتتسجل عليها.</p>
+   </div><div id="ferr" class="err"></div>
+   <div class="btns"><button class="btn primary" id="fsave">حفظ</button><button class="btn" data-close>إلغاء</button></div>`,1);
+  const PRESETS={sales:{screens:{contracts:2,payments:2,fees:2,expenses:2,tenants:2,apartments:1,maintenance:2},receive:true,own_only:true,hide_co:true},acct:{screens:{contracts:3,payments:3,fees:3,expenses:3,tenants:3,apartments:1,maintenance:3},receive:true,hide_co:true},gacct:{screens:{dash:1,contracts:3,payments:3,fees:3,expenses:3,tenants:3,apartments:1,maintenance:3,owners:1,partners:1,employees:1,reports:1},receive:true,disburse:true,approve:true,commissions:true,all_cash:true},view:{screens:{dash:1,contracts:1,payments:1,fees:1,expenses:1,tenants:1,apartments:1,maintenance:1,owners:1,reports:1}}};
+  const adm=m.querySelector("#u_admin"),own=m.querySelector("#u_owner");const syncAdm=()=>{m.querySelector("#permBox").hidden=adm.checked||!!own.value;adm.disabled=!!own.value;if(own.value)adm.checked=false};adm.onchange=syncAdm;own.onchange=syncAdm;syncAdm();
+  m.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>{const p=PRESETS[b.dataset.preset];m.querySelectorAll("[data-scr]").forEach(s=>s.value=p.screens[s.dataset.scr]||0);m.querySelectorAll("[data-flag]").forEach(c=>c.checked=!!p[c.dataset.flag]);m.querySelectorAll("[data-box]").forEach(c=>c.checked=false)});
+  m.querySelector("#fsave").onclick=async()=>{const er=m.querySelector("#ferr");er.textContent="";
+    const np={screens:{}};m.querySelectorAll("[data-scr]").forEach(s=>{if(+s.value)np.screens[s.dataset.scr]=+s.value});m.querySelectorAll("[data-flag]").forEach(c=>{if(c.checked)np[c.dataset.flag]=true});const bx=[...m.querySelectorAll("[data-box]")].filter(c=>c.checked).map(c=>c.dataset.box);if(bx.length)np.boxes=bx;
+    const emp=m.querySelector("#u_emp").value||null;const name=m.querySelector("#u_name").value.trim();const ownerId=own.value||null;if(ownerId){np.screens={};FLAGS.forEach(([k])=>delete np[k]);delete np.boxes}
+    try{if(isNew){const un=m.querySelector("#u_user").value.trim().toLowerCase(),pw=m.querySelector("#u_pass").value;if(!name||!un||!pw)throw new Error("اكمل الاسم واسم المستخدم والباسورد");
+        await q(sb.rpc("admin_create_user",{p_username:un,p_password:pw,p_name:name,p_is_admin:adm.checked,p_employee_id:emp,p_perms:np,p_owner_id:ownerId}))}
+      else{const upd={full_name:name,is_admin:adm.checked,employee_id:emp,perms:np,owner_id:ownerId};const a=m.querySelector("#u_active");if(a)upd.active=a.checked;
+        const d=await q(sb.from("profiles").update(upd).eq("id",u.id).select("id"));if(!d.length)throw new Error("تعذر الحفظ")}
+      closeModal();toast(isNew?"تم إنشاء المستخدم":"تم الحفظ");await reloadAll()}catch(e){er.textContent=errMsg(e)}};
+}
+
+/* ---------- documents ---------- */
+const CO=()=>{const c=S.settings.company||{};return {name:c.name||"[اسم الشركة]",address:c.address||"[عنوان الشركة]",rep:c.rep||"[اسم الممثل القانوني]",cr:c.cr||"[رقم السجل التجاري]",city:c.city||"القاهرة",payDays:c.payDays||10,kwh:c.kwh||""}};
+function leaseDoc(c,a){const co=CO();const tot=total(c);const unit=c.rent_type==="daily"?"ليلة":"شهر";a=a||{};
+  return `<div class="doc"><h1>عقد إيجار شقة مفروشة</h1><div class="dmeta">رقم ${esc(c.no)} · حُرر في ${esc(c.sign_date)} بمدينة ${esc(co.city)}</div>
+  <h4>أولاً: الطرف الأول (المؤجر)</h4><p>${esc(co.name)}، سجل تجاري رقم ${esc(co.cr)}، ومقرها ${esc(co.address)}، ويمثلها السيد/ ${esc(co.rep)}، بصفتها القائمة على إدارة الوحدة نيابةً عن ملاكها.</p>
+  <h4>ثانياً: الطرف الثاني (المستأجر)</h4><p>السيد/ ${esc(c.tenant_name)}${c.tenant_nat?`، الجنسية: ${esc(c.tenant_nat)}`:""}${c.tenant_nid?`، إثبات شخصية رقم ${esc(c.tenant_nid)}`:""}${c.tenant_phone?`، تليفون ${esc(c.tenant_phone)}`:""}.</p>
+  <h4>البنود</h4><ol>
+  <li>أجّر الطرف الأول للطرف الثاني الشقة ${esc(a.name||lname("apartments",c.apt_id))}${a.floor?`، الدور ${esc(a.floor)}`:""}${a.address?`، الكائنة في ${esc(a.address)}`:""}${a.rooms?`، وتتكون من ${esc(+a.rooms)} غرف`:""}، مفروشة بالمنقولات الموضحة بقائمة الجرد المرفقة والتي تُعد جزءاً لا يتجزأ من هذا العقد.</li>
+  <li>مدة الإيجار ${esc(+c.units)} ${unit} تبدأ من ${esc(c.start_date)} وتنتهي في ${esc(c.end_date)}، ولا يتجدد العقد إلا باتفاق كتابي جديد.</li>
+  <li>القيمة الإيجارية ${moneyT(c.unit_price)} عن كل ${unit}، بإجمالي ${moneyT(tot)} عن كامل المدة${c.rent_type==="monthly"?"، تُدفع مقدماً في أول كل شهر":"، تُدفع مقدماً عند الاستلام"}.</li>
+  <li>دفع الطرف الثاني مبلغ ${moneyT(c.deposit||0)} تأميناً يُرد عند انتهاء العقد بعد استلام الشقة ومحتوياتها بحالتها وخصم أي تلفيات أو مستحقات.</li>
+  <li>المكان المؤجر لغرض السكن، ولا يحق للطرف الثاني التنازل عنه للغير أو تأجيره للغير أو استضافة أشخاص داخل الشقة.</li>
+  <li>يلتزم الطرف الثاني بالمحافظة على الشقة ومحتوياتها، ويتحمل قيمة أي تلف ناتج عن سوء الاستعمال.</li>
+  <li>يلتزم الطرف الثاني بتسليم صورة إثبات الشخصية لكل المقيمين معه لإخطار الجهات المختصة وفقاً للقانون.</li>
+  <li>في حالة الإنهاء المبكر للعقد لا يحق للطرف الثاني طلب استرداد المبالغ المدفوعة، مع العلم أن موعد الإخلاء يكون الساعة 11:30 صباحاً في نفس يوم انتهاء العقد، وأن موعد الدخول يكون الساعة 1 مساءً.</li>
+  ${c.notes?`<li>${esc(c.notes)}</li>`:""}
+  <li>حُرر هذا العقد من نسختين بيد كل طرف نسخة للعمل بموجبها، وتختص محاكم ${esc(co.city)} بنظر أي نزاع ينشأ عنه.</li></ol>
+  <div class="sigs"><div>الطرف الأول<br>${esc(co.name)}</div><div>الطرف الثاني<br>${esc(c.tenant_name)}</div></div></div>`}
+function mgmtDoc(a,owners,date){const co=CO();const sh=sharesAt(a.ownership,date);const ob=Object.fromEntries((owners||[]).map(o=>[o.id,o]));
+  return `<div class="doc"><h1>عقد إدارة وتأجير وحدة مفروشة</h1><div class="dmeta">حُرر في ${esc(date)} بمدينة ${esc(co.city)}</div>
+  <h4>أولاً: الطرف الأول (الملاك)</h4><table style="width:100%;border-collapse:collapse"><thead><tr><th>الاسم</th><th>إثبات الشخصية</th><th>التليفون</th><th>نسبة الملكية</th></tr></thead><tbody>
+  ${sh.map(s=>{const o=ob[s.owner_id]||{name:lname("owners",s.owner_id)};return `<tr><td>${esc(o.name)}</td><td>${esc(o.nid||"")}</td><td>${esc(o.phone||"")}</td><td>${esc(s.pct)}%</td></tr>`}).join("")}</tbody></table>
+  <h4>ثانياً: الطرف الثاني (الشركة)</h4><p>${esc(co.name)}، سجل تجاري رقم ${esc(co.cr)}، ومقرها ${esc(co.address)}، ويمثلها السيد/ ${esc(co.rep)}.</p>
+  <h4>البنود</h4><ol>
+  <li>يفوض الطرف الأول الطرف الثاني في إدارة وتأجير الشقة ${esc(a.name)}${a.address?` الكائنة في ${esc(a.address)}`:""} مفروشة، بالإيجار اليومي أو الشهري، وتحرير عقود الإيجار وتحصيل القيمة الإيجارية.</li>
+  <li>يستحق الطرف الثاني نسبة ${esc(+a.company_pct)}% من إجمالي الإيجار المحصل مقابل الإدارة، ويُوزع الباقي على الملاك كل حسب نسبة ملكيته الموضحة أعلاه.</li>
+  <li>يتحمل الطرف الثاني مصاريف التشغيل من نظافة وفواتير وصيانة بسيطة وعمولات ومرتبات.</li>
+  <li>يتحمل الطرف الأول تكاليف الإصلاحات الكبيرة والاستبدال (أجهزة التكييف والسباكة والكهرباء الرئيسية والدهانات)، وتُخصم من مستحقاته كل حسب نسبته بعد إخطاره.</li>
+  <li>يلتزم الطرف الثاني بتقديم كشف حساب شهري لكل مالك يوضح الإيجارات المحصلة والخصومات وصافي المستحق، ويُصرف المستحق خلال ${esc(co.payDays)} أيام من نهاية كل شهر.</li>
+  <li>مدة هذا العقد سنة ميلادية تبدأ من ${esc(date)} وتتجدد تلقائياً ما لم يخطر أحد الطرفين الآخر كتابةً قبل انتهائها بشهر على الأقل، مع احترام عقود الإيجار السارية.</li>
+  <li>حُرر هذا العقد من ${sh.length+1} نسخ بيد كل طرف نسخة، وتختص محاكم ${esc(co.city)} بنظر أي نزاع ينشأ عنه.</li></ol>
+  <div class="sigs">${sh.map(s=>`<div>المالك<br>${esc((ob[s.owner_id]||{}).name||lname("owners",s.owner_id))}</div>`).join("")}<div>الطرف الثاني<br>${esc(co.name)}</div></div></div>`}
+const PRINT_CSS=`body{font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;direction:rtl;max-width:820px;margin:24px auto;padding:0 16px;color:#111;line-height:1.9}
+ h1{text-align:center;font-size:22px;margin:0}.dmeta{text-align:center;color:#555;font-size:13px;margin-bottom:16px}table{width:100%;border-collapse:collapse;font-size:14px}
+ td,th{border:1px solid #bbb;padding:6px 8px;text-align:right}th{background:#f2f2f2}.amt{text-align:left}.sigs{display:flex;gap:24px;margin-top:40px}.sigs div{flex:1;border-top:1px solid #888;padding-top:6px;text-align:center}
+ .num{direction:ltr;unicode-bidi:isolate;display:inline-block}.doc{border:0;padding:0}@media print{body{margin:0}}
+ .rcpt{border:2px solid #222;border-radius:8px;padding:22px 26px}.rh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:1px solid #999;padding-bottom:10px;margin-bottom:10px}
+ .rh .co{font-size:17px;font-weight:600}.rh .sm{font-size:12px;color:#555}.rno{text-align:left;font-size:14px}.rcpt h1{margin:6px 0 14px}
+ .rt th{width:26%;background:#f5f5f5}.words{font-weight:600}.rnote{font-size:13px;color:#333;border:1px dashed #999;padding:8px 10px;margin-top:12px;border-radius:4px}
+ .cut{border-top:1px dashed #999;margin:22px 0;text-align:center;font-size:11px;color:#888}.rcpt{page-break-inside:avoid;break-inside:avoid}.sm2{font-size:12px;color:#555}
+ h2{font-size:16px;margin:18px 0 6px}tfoot td,tfoot th{font-weight:700;background:#f2f2f2}`;
+function printHtml(title,inner,w0){const w=w0||window.open("","_blank");if(!w){toast("المتصفح منع فتح نافذة الطباعة، اسمح بالنوافذ المنبثقة",1);return}w.document.open();
+  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Reem+Kufi:wght@500&display=swap"><style>${PRINT_CSS}</style></head><body>${inner}<script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`);w.document.close()}
+function showDoc(title,html){const m=modal(`<div class="modal-h"><h3>${esc(title)}</h3><button class="btn sm" data-close>إغلاق</button></div>
+  <div class="btns"><button class="btn primary" id="dprint">طباعة / حفظ PDF</button><button class="btn" id="dcopy">نسخ النص</button></div><div style="overflow-x:auto">${html}</div>`,1);
+  m.querySelector("#dprint").onclick=()=>printHtml(title,html);
+  m.querySelector("#dcopy").onclick=async()=>{try{await navigator.clipboard.writeText(m.querySelector(".doc").innerText);toast("تم النسخ")}catch(e){toast("تعذر النسخ",1)}}}
+
+/* ---------- v2: helpers ---------- */
+const METHODS=()=>["كاش","تحويل بنكي","إنستاباي","محفظة إلكترونية","شيك"].map(x=>[x,x]);
+const FEE_TYPES=["نظافة","كهرباء","مياه","غاز","إنترنت","عمولة (سمسرة)","خدمات إضافية","تلفيات","أخرى"];
+function tafqeet(n){n=r2(Math.abs(n));const g=Math.floor(n+1e-9),p=Math.round((n-g)*100);
+  const ones=["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة","عشرة","أحد عشر","اثنا عشر","ثلاثة عشر","أربعة عشر","خمسة عشر","ستة عشر","سبعة عشر","ثمانية عشر","تسعة عشر"];
+  const tens=["","","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"];
+  const hund=["","مائة","مائتان","ثلاثمائة","أربعمائة","خمسمائة","ستمائة","سبعمائة","ثمانمائة","تسعمائة"];
+  const u100=x=>x<20?ones[x]:(x%10?ones[x%10]+" و":"")+tens[Math.floor(x/10)];
+  const u1000=x=>[hund[Math.floor(x/100)],x%100?u100(x%100):""].filter(Boolean).join(" و");
+  const sc=(c,f)=>c===1?f[0]:c===2?f[1]:(c%100>=3&&c%100<=10?u1000(c)+" "+f[2]:u1000(c)+" "+f[0]);
+  const parts=[];const B=Math.floor(g/1e9),M=Math.floor(g/1e6)%1000,T=Math.floor(g/1000)%1000,U=g%1000;
+  if(B)parts.push(sc(B,["مليار","ملياران","مليارات"]));if(M)parts.push(sc(M,["مليون","مليونان","ملايين"]));
+  if(T)parts.push(sc(T,["ألف","ألفان","آلاف"]));if(U)parts.push(u1000(U));
+  let out=(parts.join(" و")||"صفر")+" جنيه مصري";if(p)out+=" و"+u100(p)+" قرش";return "فقط "+out+" لا غير"}
+function downloadBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+
+/* ---------- v2: receipts ---------- */
+function receiptHtml(o){const co=CO();
+  const body=`<div class="rcpt"><div class="rh"><div><div class="co">${esc(co.name)}</div><div class="sm">${esc(co.address)}</div></div><div class="rno">رقم <b class="num">${esc(o.no)}</b><br>التاريخ <span class="num">${esc(o.date)}</span></div></div>
+   <h1>${esc(o.title)}</h1><table class="rt">
+   ${o.rows.map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join("")}
+   <tr><th>المبلغ</th><td><b>${esc(moneyT(o.amount))}</b></td></tr><tr><th>المبلغ بالحروف</th><td class="words">${esc(tafqeet(o.amount))}</td></tr></table>
+   ${o.note?`<div class="rnote">${o.note}</div>`:""}
+   <div class="sigs">${o.sigs.map(x=>`<div>${x}</div>`).join("")}</div>
+   <div class="sm2" style="margin-top:14px">سجّله: ${esc(o.by||"")}${o.box?` · الخزنة: ${esc(o.box)}`:""}</div></div>`;
+  return body+`<div class="cut">✂ صورة للدفتر</div>`+body}
+async function buildReceipt(kind,id){
+  if(kind==="payment"){const p=await q(sb.from("payments").select("*").eq("id",id).single());const c=await q(sb.from("contracts").select("no,tenant_name,apt_id").eq("id",p.contract_id).single());
+    return {title:"إيصال استلام نقدية — إيجار",no:"R-"+p.no,date:p.date,amount:p.amount,box:boxName(p.cashbox_id),by:lname("users",p.created_by),
+      rows:[["استلمنا من السيد/",esc(c.tenant_name)],["وذلك قيمة",`إيجار ${esc(lname("apartments",c.apt_id))} — عقد رقم ${esc(c.no)}`],["طريقة الدفع",esc(p.method||"")],...(p.note?[["ملاحظة",esc(p.note)]]:[])],
+      sigs:["المستلم<br>"+esc(lname("users",p.created_by)),"توقيع الدافع"]}}
+  if(kind==="fee"){const f=await q(sb.from("fees").select("*").eq("id",id).single());
+    return {title:"إيصال رسوم خدمات",no:"F-"+f.no,date:f.date,amount:f.amount,box:boxName(f.cashbox_id),by:lname("users",f.created_by),
+      rows:[["استلمنا من السيد/",esc(f.payer_name||"")],["وذلك قيمة",`رسوم ${esc(f.fee_type)}${f.apt_id?` — ${esc(lname("apartments",f.apt_id))}`:""}`],["طريقة الدفع",esc(f.method||"")],...(f.note?[["ملاحظة",esc(f.note)]]:[])],
+      note:"هذه الرسوم لصالح الشركة مقابل خدمات، وليست جزءاً من القيمة الإيجارية ولا من بنود عقد الإيجار.",sigs:["المستلم<br>"+esc(lname("users",f.created_by)),"توقيع الدافع"]}}
+  if(kind==="deposit"){const d=await q(sb.from("deposits").select("*").eq("id",id).single());const c=await q(sb.from("contracts").select("no,tenant_name,apt_id").eq("id",d.contract_id).single());const inn=d.kind==="in";
+    return {title:inn?"إيصال استلام تأمين":"سند رد تأمين",no:"D-"+d.no,date:d.date,amount:d.amount,box:boxName(d.cashbox_id),by:lname("users",d.created_by),
+      rows:[[inn?"استلمنا من السيد/":"صرفنا للسيد/",esc(c.tenant_name)],["وذلك قيمة",`${inn?"تأمين":"رد تأمين"} عن عقد إيجار رقم ${esc(c.no)} — ${esc(lname("apartments",c.apt_id))}`],["طريقة الدفع",esc(d.method||"")],...(d.note?[["ملاحظة",esc(d.note)]]:[])],
+      note:inn?"مبلغ التأمين أمانة لدى الشركة، ويُرد عند انتهاء العقد بعد استلام الشقة ومحتوياتها وخصم أي تلفيات أو مستحقات.":"",
+      sigs:inn?["المستلم<br>"+esc(lname("users",d.created_by)),"توقيع الدافع"]:["الصارف<br>"+esc(lname("users",d.created_by)),"توقيع المستلم"]}}
+  if(kind==="payout"){const p=await q(sb.from("payouts").select("*").eq("id",id).single());const col={owner:"owners",employee:"employees",partner:"partners"}[p.kind];
+    const lbl={owner:"دفعة من مستحقات المالك",employee:"صرف عمولة",partner:"مسحوبات شريك"}[p.kind];
+    return {title:"سند صرف نقدية",no:"P-"+p.no,date:p.date,amount:p.amount,box:boxName(p.cashbox_id),by:lname("users",p.created_by),
+      rows:[["صرفنا للسيد/",esc(lname(col,p.person_id))],["وذلك قيمة",esc(lbl)],...(p.note?[["ملاحظة",esc(p.note)]]:[])],sigs:["الصارف<br>"+esc(lname("users",p.created_by)),"توقيع المستلم"]}}
+  if(kind==="transfer"){const t=await q(sb.from("cash_transfers").select("*").eq("id",id).single());
+    const st={pending:"في انتظار تأكيد الاستلام",confirmed:"تم الاستلام",rejected:"مرفوض"}[t.status];
+    return {title:"سند تحويل نقدية بين الخزن",no:"T-"+t.no,date:t.date,amount:t.amount,by:lname("users",t.created_by),
+      rows:[["من خزنة",esc(boxName(t.from_cashbox))],["إلى خزنة",esc(boxName(t.to_cashbox))],["الحالة",esc(st)+(t.confirmed_by?` — بواسطة ${esc(lname("users",t.confirmed_by))}`:"")],...(t.note?[["البيان",esc(t.note)]]:[])],
+      sigs:["المُسلِّم<br>"+esc(boxName(t.from_cashbox)),"المستلم<br>"+esc(boxName(t.to_cashbox))]}}
+}
+async function printReceipt(kind,id){const w=window.open("","_blank");if(w)w.document.write("<p style='font-family:sans-serif;padding:20px'>جاري تحضير الإيصال…</p>");
+  try{const o=await buildReceipt(kind,id);printHtml(o.title+" "+o.no,receiptHtml(o),w)}catch(e){if(w)w.close();toast(errMsg(e),1)}}
+function permitHtml(c){const co=CO();const apt=lname("apartments",c.apt_id);
+  const days=dayDiff(c.start_date,c.end_date)+(c.rent_type==="daily"?0:1);const unit=c.rent_type==="daily"?"ليلة":"يوم";
+  return `<style>@page{size:80mm 110mm;margin:3mm}body{max-width:74mm!important;margin:0 auto!important;padding:0!important;line-height:1.55!important;font-size:12px!important}
+  .pm h1{font-size:15px!important;margin:3px 0 1px!important}.pm .co{text-align:center;font-size:10px;color:#444}.pm table{width:100%;font-size:12px!important;margin-top:6px}
+  .pm td{border:0!important;border-bottom:1px dashed #888!important;padding:3px 0!important;vertical-align:top}.pm td:first-child{width:34%;color:#444;font-size:11px}.pm td b{font-size:13px}
+  .pm .sig{display:flex;gap:8px;margin-top:16px;font-size:10px}.pm .sig div{flex:1;border-top:1px solid #000;padding-top:2px;text-align:center}.pm .note{font-size:10px;color:#333;margin-top:6px;text-align:center}</style>
+  <div class="pm"><div class="co">${esc(co.name)}</div><h1>إذن استلام شقة</h1><div class="co">عقد رقم <span class="num">${esc(c.no||"")}</span> · ${dStr(today())}</div>
+  <table><tr><td>الشقة</td><td><b>${esc(apt)}</b></td></tr>
+  <tr><td>اسم العميل</td><td><b>${esc(c.tenant_name||"—")}</b></td></tr>
+  <tr><td>رقم الجواز / القومي</td><td><b class="num">${esc(c.tenant_nid||"—")}</b></td></tr>
+  <tr><td>تاريخ الدخول</td><td><b>${dStr(c.start_date)}</b></td></tr>
+  <tr><td>تاريخ الخروج</td><td><b>${dStr(c.end_date)}</b></td></tr>
+  <tr><td>المدة</td><td>${days} ${unit}${c.rent_type==="daily"?"":" (شهري)"}</td></tr></table>
+  <div class="note">للحارس: تأكد من هوية العميل عند الدخول، وذكّره بموعد الخروج قبل انتهاء المدة.</div>
+  <div class="sig"><div>توقيع الحارس</div><div>توقيع العميل</div></div></div>`}
+function printPermit(c){printHtml("إذن استلام شقة "+(c.no||""),permitHtml(c))}
+function askPrint(kind,id,label){const m=modal(`<h3>تم الحفظ ✔</h3><p>تحب تطبع ${esc(label)}؟</p><div class="btns"><button class="btn primary" id="ap">طباعة ${esc(label)}</button><button class="btn" data-close>لا، شكراً</button></div>`);
+  m.querySelector("#ap").onclick=()=>{closeModal();printReceipt(kind,id)}}
+
+/* ---------- v2: fees (رسوم لصالح الشركة) ---------- */
+V.fees=async()=>{
+  const fs=await q(sb.from("fees").select("*").gte("date",S.from).lte("date",S.to).order("date",{ascending:false}).order("no",{ascending:false}));
+  const byType={};let tot=0;fs.forEach(f=>{byType[f.fee_type]=(byType[f.fee_type]||0)+(+f.amount);tot+=+f.amount});
+  const rows=fs.map(f=>`<tr><td class="num">F-${esc(f.no)}</td><td>${dStr(f.date)}</td><td>${esc(f.payer_name||"")}</td><td><span class="chip copper">${esc(f.fee_type)}</span></td><td>${f.apt_id?esc(lname("apartments",f.apt_id)):"—"}</td><td class="amt">${money(f.amount)}</td><td>${esc(f.method||"")}</td><td class="muted">${esc(lname("users",f.created_by))}<div class="sub">${esc(boxName(f.cashbox_id))}</div></td>
+    ${flag("receive")?rowBtns("fees","fees",f.id,`<button class="btn sm" data-act="rcpt" data-kind="fee" data-id="${f.id}">إيصال</button>`):`<td><button class="btn sm" data-act="rcpt" data-kind="fee" data-id="${f.id}">إيصال</button></td>`}</tr>`);
+  return `<div class="sechead"><div><h2>الرسوم لصالح الشركة</h2><p class="sub">نظافة وكهرباء وعمولة وغيرها. المبالغ دي دخل للشركة (بتتوزع على الشركاء)، مش للملاك، ومش مكتوبة في العقد، وليها إيصال منفصل.</p></div>${flag("receive")&&lvl("fees")>=2?`<button class="btn primary" data-act="newFee">+ تحصيل رسوم</button>`:""}</div>
+  <div class="tiles"><div class="tile hero"><span class="l">إجمالي الرسوم في الفترة</span><span class="v">${money(tot)}</span><span class="l">${fs.length} إيصال</span></div>
+   ${Object.entries(byType).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="tile"><span class="l">${esc(k)}</span><span class="v">${money(v)}</span></div>`).join("")}</div>
+  ${table([["إيصال"],["التاريخ"],["الدافع"],["النوع"],["الشقة"],["المبلغ","amt"],["الطريقة"],["سجّله / الخزنة"],[""]],rows,`<td colspan="5">الإجمالي</td><td class="amt">${money(tot)}</td><td colspan="3"></td>`)}`};
+async function openFee(rec,preContract,extra){
+  let cs=[];try{cs=await q(sb.from("contracts").select("id,no,apt_id,tenant_name,start_date,end_date").order("start_date",{ascending:false}))}catch(e){}
+  const v=Object.assign({date:today(),method:"كاش",fee_type:"نظافة",cashbox_id:myBox()},rec||{});
+  if(preContract){const c=cs.find(x=>x.id===preContract);if(c){v.contract_id=c.id;v.apt_id=c.apt_id;v.payer_name=c.tenant_name}}
+  if(extra)Object.assign(v,extra);
+  formModal({title:`${rec?"تعديل":"تحصيل"} رسوم لصالح الشركة`,values:v,fields:[
+    {k:"contract_id",label:"العقد (اختياري)",type:"select",opts:()=>[["","— بدون عقد —"],...cs.map(c=>[c.id,`${c.no} — ${lname("apartments",c.apt_id)} — ${c.tenant_name}`])]},
+    {k:"apt_id",label:"الشقة",type:"select",opts:optsL("apartments","— بدون —")},
+    {k:"payer_name",label:"اسم الدافع",hint:"لو اخترت عقد هيتكتب اسم المستأجر لوحده"},
+    {k:"fee_type",label:"نوع الرسوم",type:"select",req:1,opts:()=>FEE_TYPES.map(x=>[x,x])},
+    {k:"amount",label:"المبلغ",type:"number",req:1},{k:"date",label:"التاريخ",type:"date",req:1},
+    {k:"method",label:"طريقة الدفع",type:"select",opts:METHODS},...boxField(),{k:"note",label:"ملاحظة",full:1}],
+    extraHtml:`<p class="sub">الرسوم دي بتدخل للشركة بالكامل، ومش بتظهر في كشوف الملاك ولا في العقد.</p>`,
+    afterRender:(m,g)=>{g("contract_id").addEventListener("change",()=>{const c=cs.find(x=>x.id===g("contract_id").value);if(c){g("apt_id").value=c.apt_id;g("payer_name").value=c.tenant_name}})},
+    onSave:async out=>{if(!(out.amount>0))throw new Error("المبلغ لازم يكون أكبر من صفر");if(!out.contract_id&&!out.payer_name)throw new Error("اكتب اسم الدافع أو اختار العقد");
+      const id=await saveRow("fees",rec&&rec.id,out);if(!rec)return {after:()=>askPrint("fee",id,"إيصال الرسوم")}}})}
+
+/* ---------- v2: deposits (التأمين) ---------- */
+async function openDeposits(cid){
+  const c=(cache.contracts||[]).find(x=>x.id===cid)||await q(sb.from("contracts").select("*").eq("id",cid).single());
+  const ds=await q(sb.from("deposits").select("*").eq("contract_id",cid).order("date"));
+  const din=ds.filter(d=>d.kind==="in").reduce((s,d)=>s+(+d.amount),0),dout=ds.filter(d=>d.kind==="refund").reduce((s,d)=>s+(+d.amount),0),held=din-dout;
+  const m=modal(`<div class="modal-h"><h3>تأمين عقد ${esc(c.no)} — ${esc(c.tenant_name)}</h3><button class="btn sm" data-close>إغلاق</button></div>
+   <div class="tiles"><div class="tile"><span class="l">التأمين المتفق عليه</span><span class="v">${money(c.deposit||0)}</span></div><div class="tile"><span class="l">المستلم</span><span class="v">${money(din)}</span></div><div class="tile"><span class="l">المردود</span><span class="v">${money(dout)}</span></div><div class="tile hero"><span class="l">المحتفظ بيه</span><span class="v">${money(held)}</span></div></div>
+   <p class="sub">التأمين أمانة للمستأجر، مش دخل للشركة ولا للملاك. بيتسجل في الخزنة وبيظهر في تقرير التأمينات.</p>
+   ${ds.length?`<div class="tbl-wrap"><table><thead><tr><th>رقم</th><th>التاريخ</th><th>النوع</th><th class="amt">المبلغ</th><th>الخزنة</th><th></th></tr></thead><tbody>${ds.map(d=>`<tr><td class="num">D-${esc(d.no)}</td><td>${dStr(d.date)}</td><td><span class="chip ${d.kind==="in"?"":"copper"}">${d.kind==="in"?"استلام":"رد"}</span></td><td class="amt">${money(d.amount)}</td><td>${esc(boxName(d.cashbox_id))}</td><td><div class="btns"><button class="btn sm" data-act="rcpt" data-kind="deposit" data-id="${d.id}">إيصال</button>${isAdmin()?`<button class="btn sm danger" data-act="del" data-t="deposits" data-id="${d.id}">حذف</button>`:""}</div></td></tr>`).join("")}</tbody></table></div>`:`<div class="muted">لسه مفيش تأمين متسجل للعقد ده.</div>`}
+   <div class="btns">${flag("receive")?`<button class="btn primary" id="din">+ استلام تأمين</button>`:""}${flag("disburse")&&held>0?`<button class="btn" id="dout">رد تأمين</button>`:""}</div>`,1);
+  const form=(kind)=>formModal({title:kind==="in"?"استلام تأمين":"رد تأمين",values:{date:today(),method:"كاش",cashbox_id:myBox(),amount:kind==="in"?Math.max(r2((+c.deposit||0)-din),0)||"":r2(held)},
+    fields:[{k:"amount",label:"المبلغ",type:"number",req:1},{k:"date",label:"التاريخ",type:"date",req:1},{k:"method",label:"طريقة الدفع",type:"select",opts:METHODS},...boxField(),{k:"note",label:"ملاحظة",full:1}],
+    extraHtml:kind==="refund"?`<p class="sub">المحتفظ بيه حالياً: ${money(held)}. لو فيه خصم تلفيات، رد الباقي بس، وسجّل التلفيات كرسوم لصالح الشركة لو هي اللي هتصلحها.</p>`:"",
+    onSave:async out=>{if(!(out.amount>0))throw new Error("المبلغ لازم يكون أكبر من صفر");out.contract_id=cid;out.kind=kind;const id=await saveRow("deposits",null,out);return {after:()=>askPrint("deposit",id,kind==="in"?"إيصال التأمين":"سند رد التأمين")}}});
+  const bi=m.querySelector("#din"),bo=m.querySelector("#dout");if(bi)bi.onclick=()=>form("in");if(bo)bo.onclick=()=>form("refund");
+}
+
+/* ---------- v2: cashboxes (الخزن) ---------- */
+V.cash=async()=>{
+  const boxes=await q(sb.rpc("cash_boxes",{p_from:S.from,p_to:S.to}));cache.boxes=boxes;
+  let counts=[];try{counts=await q(sb.from("cash_counts").select("*").order("created_at",{ascending:false}).limit(30))}catch(e){}
+  const trs=await q(sb.from("cash_transfers").select("*").order("created_at",{ascending:false}).limit(300));cache.transfers=trs;
+  const mine=boxes.find(b=>b.is_mine);const multi=seeManyBoxes()&&boxes.length>1;
+  let sel=boxes.find(b=>b.id===S.sel.box)||mine||boxes[0];if(sel)S.sel.box=sel.id;
+  const canConfirm=t=>t.status==="pending"&&(isAdmin()||(mine&&t.to_cashbox===mine.id));
+  const pendIn=trs.filter(canConfirm);const pendOut=trs.filter(t=>t.status==="pending"&&mine&&t.from_cashbox===mine.id&&!canConfirm(t));
+  const trRow=t=>`<tr><td class="num">T-${esc(t.no)}</td><td>${dStr(t.date)}</td><td>${esc(boxName(t.from_cashbox))}</td><td>${esc(boxName(t.to_cashbox))}</td><td class="amt">${money(t.amount)}</td><td class="wrap">${esc(t.note||"")}${t.status==="rejected"&&t.reject_reason?`<div class="sub neg">سبب الرفض: ${esc(t.reject_reason)}</div>`:""}</td>
+    <td>${t.status==="confirmed"?`<span class="chip">تم الاستلام</span>`:t.status==="rejected"?`<span class="chip neg">مرفوض</span>`:`<span class="chip warn">في الانتظار</span>`}</td>
+    <td><div class="btns">${canConfirm(t)?`<button class="btn sm primary" data-act="trOk" data-id="${t.id}">تأكيد الاستلام</button><button class="btn sm danger" data-act="trNo" data-id="${t.id}">رفض</button>`:""}${t.status==="pending"&&t.created_by===S.user.id?`<button class="btn sm danger" data-act="trCancel" data-id="${t.id}">إلغاء</button>`:""}<button class="btn sm" data-act="rcpt" data-kind="transfer" data-id="${t.id}">سند</button>${isAdmin()&&t.status!=="pending"?`<button class="btn sm danger" data-act="del" data-t="cash_transfers" data-id="${t.id}">حذف</button>`:""}</div></td></tr>`;
+  const trHeads=[["رقم"],["التاريخ"],["من"],["إلى"],["المبلغ","amt"],["البيان"],["الحالة"],[""]];
+  let stmt="";
+  if(sel){const mv=await q(sb.rpc("cash_moves_report",{p_box:sel.id,p_from:S.from,p_to:S.to}));let bal=+sel.opening;
+    const rows=mv.map(x=>{bal+=+x.amount;return `<tr><td>${dStr(x.d)}</td><td class="num">${esc(x.doc)}</td><td class="wrap">${esc(x.descr)}</td><td class="amt pos">${x.amount>0?money(x.amount):""}</td><td class="amt neg">${x.amount<0?money(-x.amount):""}</td><td class="amt">${sgn(bal)}</td><td class="muted">${esc(x.by_name||"")}</td></tr>`});
+    cache.boxStmt={box:sel,mv};
+    stmt=`<div class="panel" id="stmt"><div class="sechead"><div><h3>حركة ${esc(sel.name)}</h3><p class="sub">من ${dStr(S.from)} إلى ${dStr(S.to)} · كل فلوس دخلت أو خرجت من الخزنة دي</p></div><div class="btns"><button class="btn sm" data-act="boxPrint">طباعة</button><button class="btn sm" data-act="boxCsv">Excel</button></div></div>
+     <div class="tbl-wrap"><table><thead><tr><th>التاريخ</th><th>المستند</th><th>البيان</th><th class="amt">وارد</th><th class="amt">منصرف</th><th class="amt">الرصيد</th><th>بواسطة</th></tr></thead><tbody>
+     <tr><td>${dStr(S.from)}</td><td></td><td>رصيد أول المدة</td><td></td><td></td><td class="amt">${sgn(sel.opening)}</td><td></td></tr>${rows.join("")}</tbody>
+     <tfoot><tr><td colspan="3">الإجمالي ورصيد آخر المدة</td><td class="amt">${money(sel.inc)}</td><td class="amt">${money(-sel.outg)}</td><td class="amt">${sgn(sel.closing)}</td><td></td></tr></tfoot></table></div></div>`}
+  const periodTr=trs.filter(t=>inP(t.date));
+  const tiles=sel?`<div class="tiles"><div class="tile"><span class="l">رصيد أول المدة</span><span class="v">${money(sel.opening)}</span></div><div class="tile"><span class="l">وارد في الفترة</span><span class="v pos">${money(sel.inc)}</span></div><div class="tile"><span class="l">منصرف في الفترة</span><span class="v neg">${money(-sel.outg)}</span></div><div class="tile hero"><span class="l">الرصيد — ${esc(sel.name)}</span><span class="v">${money(sel.closing)}</span>${+sel.pending_out?`<span class="l">منه ${esc(moneyT(sel.pending_out))} محوّل ومستني تأكيد</span>`:""}</div></div>`:"";
+  return `<div class="sechead"><div><h2>${seeManyBoxes()?"الخزن ومتابعة النقدية":"خزنتي"}</h2><p class="sub">كل فلوس بتستلمها أو تصرفها بتتسجل على خزنتك. لما تسلّم فلوس لحد، اعمل تحويل، والمستلم يأكد الاستلام.</p></div>
+   <div class="btns">${mine||isAdmin()?`<button class="btn primary" data-act="newTransfer">تحويل نقدية</button><button class="btn" data-act="countNew">جرد الخزنة</button>`:""}${isAdmin()?`<button class="btn" data-act="newBox">+ خزنة</button>`:""}</div></div>
+  ${!boxes.length?`<div class="banner">مفيش خزنة مرتبطة بحسابك. كلم مدير النظام.</div>`:""}
+  ${pendIn.length?`<div class="panel"><h3>تحويلات مستنية تأكيد الاستلام (${pendIn.length})</h3><p class="sub">اتأكد إنك استلمت المبلغ فعلاً قبل التأكيد. بعد التأكيد المبلغ يدخل خزنتك ويخرج من خزنة المرسل.</p>${table(trHeads,pendIn.map(trRow))}</div>`:""}
+  ${pendOut.length?`<div class="panel"><h3>تحويلات أرسلتها ولسه متأكدتش (${pendOut.length})</h3>${table(trHeads,pendOut.map(trRow))}</div>`:""}
+  ${multi?`<div class="panel"><h3>أرصدة كل الخزن</h3><p class="sub">اضغط على اسم الخزنة لعرض حركتها.</p><div class="tbl-wrap"><table><thead><tr><th>الخزنة</th><th>المستخدم</th><th class="amt">أول المدة</th><th class="amt">وارد</th><th class="amt">منصرف</th><th class="amt">الرصيد</th><th class="amt">معلّق</th><th></th></tr></thead><tbody>
+    ${boxes.map(b=>`<tr${b.id===sel.id?' style="background:var(--accent-soft)"':""}><td><button class="btn link" data-act="selBox" data-id="${b.id}">${esc(b.name)}</button>${b.active?"":` <span class="chip gray">موقوفة</span>`}</td><td>${esc(b.user_name||"—")}</td><td class="amt">${sgn(b.opening)}</td><td class="amt">${money(b.inc)}</td><td class="amt">${money(-b.outg)}</td><td class="amt"><b>${sgn(b.closing)}</b></td><td class="amt muted">${+b.pending_in?"وارد "+money(b.pending_in):""}${+b.pending_out?" صادر "+money(b.pending_out):""}</td><td>${isAdmin()?`<button class="btn sm" data-act="editBox" data-id="${b.id}">تعديل</button>`:""}</td></tr>`).join("")}
+    </tbody><tfoot><tr><td colspan="2">إجمالي النقدية</td><td class="amt">${money(boxes.reduce((s,b)=>s+(+b.opening),0))}</td><td class="amt">${money(boxes.reduce((s,b)=>s+(+b.inc),0))}</td><td class="amt">${money(-boxes.reduce((s,b)=>s+(+b.outg),0))}</td><td class="amt">${money(boxes.reduce((s,b)=>s+(+b.closing),0))}</td><td colspan="2"></td></tr></tfoot></table></div></div>`:""}
+  ${tiles}${stmt}
+  <div class="panel"><h3>التحويلات في الفترة</h3>${table(trHeads,periodTr.map(trRow))}</div>
+  <div class="panel"><h3>الجرد</h3><p class="sub">العجز أو الزيادة بيتسوّوا في الرصيد بعد موافقة مدير النظام.</p>${table([["رقم"],["التاريخ"],["الخزنة"],["في البرنامج","amt"],["المعدود","amt"],["الفرق","amt"],["الحالة"],[""]],counts.map(k=>`<tr><td class="num">${esc(k.no)}</td><td>${dStr(k.date)}</td><td>${esc(boxName(k.cashbox_id))}</td><td class="amt">${money(k.system_balance)}</td><td class="amt">${money(k.counted)}</td><td class="amt ${+k.diff<0?"neg":+k.diff>0?"pos":""}">${+k.diff===0?"مظبوط":money(k.diff)}</td><td>${k.status==="settled"?`<span class="chip">اتسوّى</span>`:+k.diff===0?`<span class="chip">مظبوط</span>`:`<span class="chip warn">مستني تسوية</span>`}</td>
+    <td><div class="btns">${isAdmin()&&k.status==="open"&&+k.diff!==0?`<button class="btn sm primary" data-act="countSettle" data-id="${k.id}" data-diff="${k.diff}">تسوية الفرق</button>`:""}${(isAdmin()||(k.status==="open"&&k.created_by===S.user.id))?`<button class="btn sm danger" data-act="del" data-t="cash_counts" data-id="${k.id}">حذف</button>`:""}</div></td></tr>`))}</div>`};
+function transferForm(){
+  const mb=myBox();const adm=isAdmin();const bal=(cache.boxes||[]).find(b=>b.id===mb);
+  const fields=[...(adm?[{k:"from_cashbox",label:"من خزنة",type:"select",req:1,opts:boxOpts}]:[]),
+    {k:"to_cashbox",label:"إلى خزنة",type:"select",req:1,opts:()=>[["","— اختر الخزنة —"],...boxOpts().filter(([id])=>adm||id!==mb)]},
+    {k:"amount",label:"المبلغ",type:"number",req:1},{k:"date",label:"التاريخ",type:"date",req:1},{k:"note",label:"البيان (مثلاً: توريد تحصيلات الأسبوع)",full:1}];
+  formModal({title:"تحويل نقدية بين الخزن",values:{date:today(),from_cashbox:mb},fields,
+    extraHtml:adm?`<p class="sub">تحويلات مدير النظام بتتأكد على طول.</p>`:`<p class="sub">رصيد خزنتك: ${money(bal?bal.closing:0)}${bal&&+bal.pending_out?` (منه ${money(bal.pending_out)} محوّل ومستني تأكيد)`:""}. المبلغ هيخرج من خزنتك بعد ما المستلم يأكد إنه استلمه.</p>`,
+    onSave:async out=>{if(!(out.amount>0))throw new Error("المبلغ لازم يكون أكبر من صفر");if(!adm)delete out.from_cashbox;
+      const id=await saveRow("cash_transfers",null,out);return {after:()=>askPrint("transfer",id,"سند التحويل")}}})}
+async function boxForm(id){const b=id?await q(sb.from("cashboxes").select("*").eq("id",id).single()):null;
+  const taken=new Set((S.L.cashboxes||[]).filter(x=>x.user_id&&(!b||x.id!==b.id)).map(x=>x.user_id));
+  formModal({title:b?"تعديل خزنة":"خزنة جديدة",values:b?Object.assign({},b,{active:b.active?"1":"0"}):{opening_balance:0,active:"1"},fields:[
+    {k:"name",label:"اسم الخزنة",req:1,hint:"مثلاً: الخزنة الرئيسية، حساب البنك الأهلي"},
+    {k:"user_id",label:"المستخدم المسؤول",type:"select",opts:()=>[["","— بدون (خزنة عامة / بنك) —"],...(S.L.users||[]).filter(u=>!taken.has(u.id)).map(u=>[u.id,u.name])]},
+    {k:"opening_balance",label:"رصيد افتتاحي",type:"number",hint:"الفلوس اللي كانت فيها قبل ما تبدأ تستخدم البرنامج"},
+    {k:"opening_date",label:"تاريخ الرصيد الافتتاحي",type:"date",hint:"التاريخ الذي يُعتبر منه الرصيد الافتتاحي (اتركه فارغاً لو الرصيد صفر)"},
+    {k:"active",label:"الحالة",type:"select",opts:()=>[["1","شغالة"],["0","موقوفة"]]},{k:"notes",label:"ملاحظات",full:1}],
+    onSave:async out=>{out.active=out.active!=="0";out.opening_balance=out.opening_balance||0;await saveRow("cashboxes",id,out)}})}
+
+/* ---------- v2: reports (التقارير) ---------- */
+const REPORTS=[["cash","حركة الخزن (كل عمليات الفلوس)"],["boxes","أرصدة الخزن"],["contracts","العقود ومدة الإيجار"],["occupancy","الإشغال وربحية الشقق"],["arrears","المتأخرات على المستأجرين"],["deposits","التأمينات المحتفظ بيها"],["fees","الرسوم المحصلة"],["expenses","المصروفات حسب البند"],["expiring","عقود تنتهي خلال 30 يوم"],["owners_d","الملاك — تقرير تفصيلي"],["owner_apts","شقق مالك معيّن"],["coll","التحصيلات حسب المستخدم والخزنة"],["apt_m","شقة شهر بشهر"],["monthly","ملخص شهري ومقارنة بين الشهور"],["payroll","كشف المرتبات"],["exp_apt","المصروفات حسب الشقة"]];
+const ownOnly=()=>!isAdmin()&&!!(S.profile&&S.profile.perms&&S.profile.perms.own_only);
+const repAllowed=k=>{const full=!ownOnly()&&!hideCo();if(["owners_d","owner_apts"].includes(k))return full&&lvl("owners")>=1;if(["apt_m","monthly"].includes(k))return full&&lvl("reports")>=1;if(k==="payroll")return full&&lvl("employees")>=1&&flag("commissions");if(k==="exp_apt")return !ownOnly()&&(lvl("expenses")>=1||lvl("reports")>=1);return true};
+const fmtCell=(v,t)=>v==null||v===""?"":t==="money"?money(v):t==="date"?dStr(v):t==="pct"?`<span class="num">${r2(v)}%</span>`:t==="num"?`<span class="num">${esc(v)}</span>`:esc(v);
+const mLabel=d=>{const x=String(d).slice(0,7).split("-");const n=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];return n[+x[1]-1]+" "+x[0]};
+const mDiff=(a,b)=>Math.max(0,Math.floor(dayDiff(a,b)/30.44)+1);
+async function buildReport(k){const t=today();
+  if(k==="cash"){const boxes=await q(sb.rpc("cash_boxes",{p_from:S.from,p_to:S.to}));const one=S.repBox?boxes.find(b=>b.id===S.repBox):(boxes.length===1?boxes[0]:null);
+    const mv=await q(sb.rpc("cash_moves_report",{p_box:one?one.id:null,p_from:S.from,p_to:S.to}));let bal=one?+one.opening:0,inc=0,out=0;
+    const rows=mv.map(x=>{bal+=+x.amount;x.amount>0?inc+=+x.amount:out-=+x.amount;return [x.d,x.doc,x.descr,...(one?[]:[x.box_name]),x.amount>0?+x.amount:"",x.amount<0?-x.amount:"",...(one?[r2(bal)]:[]),x.by_name]});
+    if(one)rows.unshift([S.from,"","رصيد أول المدة","","",+one.opening,""]);
+    return {title:"حركة الخزن"+(one?" — "+one.name:" — كل الخزن"),filter:boxes.length>1?`<label class="f" style="flex-direction:row;align-items:center;gap:8px">الخزنة <select id="repBox" style="width:auto">${!one||boxes.length>1?`<option value="">كل الخزن</option>`:""}${boxes.map(b=>`<option value="${b.id}" ${one&&one.id===b.id?"selected":""}>${esc(b.name)}</option>`).join("")}</select></label>`:"",
+      cols:[{h:"التاريخ",t:"date"},{h:"المستند",t:"num"},{h:"البيان"},...(one?[]:[{h:"الخزنة"}]),{h:"وارد",t:"money"},{h:"منصرف",t:"money"},...(one?[{h:"الرصيد",t:"money"}]:[]),{h:"بواسطة"}],rows,
+      foot:["الإجمالي","","",...(one?[]:[""]),inc,out,...(one?[r2(bal)]:[]),""],note:one?"":"اختار خزنة واحدة عشان يظهر الرصيد بعد كل حركة."}}
+  if(k==="boxes"){const boxes=await q(sb.rpc("cash_boxes",{p_from:S.from,p_to:S.to}));const sum=f=>boxes.reduce((s,b)=>s+(+b[f]),0);
+    return {title:"أرصدة الخزن",cols:[{h:"الخزنة"},{h:"المستخدم"},{h:"أول المدة",t:"money"},{h:"وارد",t:"money"},{h:"منصرف",t:"money"},{h:"الرصيد آخر المدة",t:"money"},{h:"تحويلات واردة معلّقة",t:"money"},{h:"تحويلات صادرة معلّقة",t:"money"}],
+      rows:boxes.map(b=>[b.name+(b.active?"":" (موقوفة)"),b.user_name||"—",+b.opening,+b.inc,-b.outg,+b.closing,+b.pending_in||"",+b.pending_out||""]),foot:["الإجمالي","",sum("opening"),sum("inc"),-sum("outg"),sum("closing"),"",""]}}
+  if(k==="occupancy"){const r=await q(sb.rpc("report_apartments",{p_from:S.from,p_to:S.to}));const sum=f=>r.reduce((s,x)=>s+(+x[f]),0);
+    const days=r.length?r[0].period_days:0;const occ=r.length?r2(100*sum("rented_days")/Math.max(1,days*r.length)):0;
+    return {title:"الإشغال وربحية الشقق",note:"الاستحقاق = قيمة الإيجار عن الأيام المؤجرة داخل الفترة (حتى لو لسه متحصلتش). ربح الشركة من الشقة = نسبة الإدارة + الرسوم − مصاريف الشركة على الشقة.",
+      cols:[{h:"الشقة"},{h:"أيام مؤجرة",t:"num"},{h:"نسبة الإشغال",t:"pct"},{h:"عقود",t:"num"},{h:"استحقاق الفترة",t:"money"},{h:"المحصل",t:"money"},{h:"نسبة الشركة",t:"money"},{h:"نصيب الملاك",t:"money"},{h:"إصلاحات على الملاك",t:"money"},{h:"مصاريف الشركة",t:"money"},{h:"رسوم",t:"money"},{h:"ربح الشركة من الشقة",t:"money"}],
+      rows:r.map(x=>[x.apt_name,`${x.rented_days} / ${x.period_days}`,+x.occupancy,x.contracts_count,+x.earned,+x.collected,+x.company_share,+x.owners_share,+x.owner_expenses,+x.company_expenses,+x.fees,r2(+x.company_share+(+x.fees)-(+x.company_expenses))]),
+      foot:["الإجمالي",`${sum("rented_days")} يوم`,occ,sum("contracts_count"),sum("earned"),sum("collected"),sum("company_share"),sum("owners_share"),sum("owner_expenses"),sum("company_expenses"),sum("fees"),sum("company_share")+sum("fees")-sum("company_expenses")]}}
+  if(k==="fees"){const fs=await q(sb.from("fees").select("*").gte("date",S.from).lte("date",S.to).order("date"));const by={};fs.forEach(f=>by[f.fee_type]=(by[f.fee_type]||0)+(+f.amount));
+    return {title:"الرسوم المحصلة لصالح الشركة",summary:Object.entries(by).sort((a,b)=>b[1]-a[1]),cols:[{h:"إيصال",t:"num"},{h:"التاريخ",t:"date"},{h:"الدافع"},{h:"النوع"},{h:"الشقة"},{h:"المبلغ",t:"money"},{h:"الخزنة"},{h:"سجّله"}],
+      rows:fs.map(f=>["F-"+f.no,f.date,f.payer_name||"",f.fee_type,f.apt_id?lname("apartments",f.apt_id):"—",+f.amount,boxName(f.cashbox_id),lname("users",f.created_by)]),foot:["الإجمالي","","","","",fs.reduce((s,f)=>s+(+f.amount),0),"",""]}}
+  if(k==="expenses"){const xs=await q(sb.from("expenses").select("*").eq("status","approved").gte("date",S.from).lte("date",S.to));const by={};
+    xs.forEach(x=>{const c=x.category||"أخرى";by[c]=by[c]||{co:0,ow:0,n:0};x.type==="owner"?by[c].ow+=+x.amount:by[c].co+=+x.amount;by[c].n++});
+    const rows=Object.entries(by).sort((a,b)=>(b[1].co+b[1].ow)-(a[1].co+a[1].ow)).map(([c,v])=>[c,v.n,v.co,v.ow,v.co+v.ow]);
+    return {title:"المصروفات المعتمدة حسب البند",cols:[{h:"البند"},{h:"عدد",t:"num"},{h:"على الشركة",t:"money"},{h:"على الملاك",t:"money"},{h:"الإجمالي",t:"money"}],rows,
+      foot:["الإجمالي",xs.length,rows.reduce((s,r)=>s+r[2],0),rows.reduce((s,r)=>s+r[3],0),rows.reduce((s,r)=>s+r[4],0)]}}
+  if(k==="owners_d"){const r=await q(sb.rpc("rep_owners",{p_from:S.from,p_to:S.to}));const sum=f=>r2(r.reduce((s,x)=>s+(+x[f]),0));
+    return {title:"الملاك — تقرير تفصيلي",note:"كل مالك: رصيد أول المدة + إيجاره بعد خصم نسبة الإدارة + المكرمات − مصاريف الإصلاحات − ما دُفع له = رصيد آخر المدة.",
+      cols:[{h:"المالك"},{h:"شقق",t:"num"},{h:"رصيد أول المدة",t:"money"},{h:"إيجار الفترة",t:"money"},{h:"مكرمات",t:"money"},{h:"إصلاحات",t:"money"},{h:"المدفوع له",t:"money"},{h:"أخرى",t:"money"},{h:"رصيد آخر المدة",t:"money"}],
+      rows:r.map(x=>[x.owner_name,x.apts,+x.opening,+x.rent,+x.gifts,+x.expenses,+x.paid,+x.other,+x.closing]),
+      foot:["الإجمالي","",sum("opening"),sum("rent"),sum("gifts"),sum("expenses"),sum("paid"),sum("other"),sum("closing")]}}
+  if(k==="owner_apts"){const owners=S.L.owners||[];if(!S.repOwner||!owners.find(o=>o.id===S.repOwner))S.repOwner=owners.length?owners[0].id:"";
+    const filter=`<label class="f" style="flex-direction:row;align-items:center;gap:8px">المالك <select id="repOwner" style="width:auto">${owners.map(o=>`<option value="${o.id}" ${o.id===S.repOwner?"selected":""}>${esc(o.name)}</option>`).join("")}</select></label>`;
+    const r=S.repOwner?await q(sb.rpc("rep_owner_apts",{p_owner:S.repOwner,p_from:S.from,p_to:S.to})):[];const sum=f=>r2(r.reduce((s,x)=>s+(+x[f]),0));
+    return {title:"شقق المالك — "+lname("owners",S.repOwner),filter,note:"المحصّل = كل ما استلمته الشركة من إيجار الشقة. نصيب المالك = المحصّل − نسبة الإدارة × نسبة ملكيته. الإصلاحات = حصته من المصاريف المعتمدة على الشقة.",
+      cols:[{h:"الشقة"},{h:"نسبة ملكيته",t:"pct"},{h:"المحصّل",t:"money"},{h:"نسبة الإدارة",t:"money"},{h:"نصيبه من الإيجار",t:"money"},{h:"إصلاحات عليه",t:"money"},{h:"صافي نصيبه",t:"money"}],
+      rows:r.map(x=>[x.apt_name,+x.pct,+x.collected,+x.mgmt,+x.owner_gross,+x.owner_exp,+x.owner_net]),
+      foot:["الإجمالي","",sum("collected"),sum("mgmt"),sum("owner_gross"),sum("owner_exp"),sum("owner_net")]}}
+  if(k==="coll"){const r=await q(sb.rpc("rep_collections",{p_from:S.from,p_to:S.to}));const sum=f=>r2(r.reduce((s,x)=>s+(+x[f]),0));
+    return {title:"التحصيلات حسب المستخدم والخزنة",note:"كل ما استلمه كل مستخدم في كل خزنة: إيجارات ورسوم وتأمينات مستلمة.",
+      cols:[{h:"المستخدم"},{h:"الخزنة"},{h:"إيجارات",t:"money"},{h:"رسوم",t:"money"},{h:"تأمينات",t:"money"},{h:"الإجمالي",t:"money"},{h:"عدد الإيصالات",t:"num"}],
+      rows:r.map(x=>[x.user_name,x.box_name,+x.rent,+x.fees,+x.deposits,+x.total,x.docs]),
+      foot:["الإجمالي","",sum("rent"),sum("fees"),sum("deposits"),sum("total"),r.reduce((s,x)=>s+x.docs,0)]}}
+  if(k==="apt_m"){const apts=S.L.apartments||[];if(!S.repApt||!apts.find(a=>a.id===S.repApt))S.repApt=apts.length?apts[0].id:"";
+    const filter=`<label class="f" style="flex-direction:row;align-items:center;gap:8px">الشقة <select id="repApt" style="width:auto">${apts.map(a=>`<option value="${a.id}" ${a.id===S.repApt?"selected":""}>${esc(a.name)}</option>`).join("")}</select></label>`;
+    const r=S.repApt?await q(sb.rpc("rep_apartment_monthly",{p_apt:S.repApt,p_from:S.from,p_to:S.to})):[];const sum=f=>r2(r.reduce((s,x)=>s+(+x[f]),0));
+    return {title:"شقة شهر بشهر — "+lname("apartments",S.repApt),filter,note:"الاستحقاق = قيمة الإيجار عن أيام الشهر المؤجرة (حتى لو لسه متحصلتش). المحصّل = اللي اتقبض فعلاً في الشهر. الأشهر بتتحسب كاملة حتى لو الفترة بدأت في نصه.",
+      cols:[{h:"الشهر"},{h:"أيام مؤجرة",t:"num"},{h:"الإشغال",t:"pct"},{h:"الاستحقاق",t:"money"},{h:"المحصّل",t:"money"},{h:"نسبة الشركة",t:"money"},{h:"نصيب الملاك",t:"money"},{h:"إصلاحات على الملاك",t:"money"},{h:"مصاريف الشركة",t:"money"},{h:"رسوم",t:"money"}],
+      rows:r.map(x=>[mLabel(x.month),`${x.rented_days} / ${x.days}`,+x.occupancy,+x.earned,+x.collected,+x.company_share,+x.owners_share,+x.owner_exp,+x.company_exp,+x.fees]),
+      foot:["الإجمالي","","",sum("earned"),sum("collected"),sum("company_share"),sum("owners_share"),sum("owner_exp"),sum("company_exp"),sum("fees")]}}
+  if(k==="monthly"){const r=await q(sb.rpc("rep_monthly",{p_from:S.from,p_to:S.to}));const sum=f=>r2(r.reduce((s,x)=>s+(+x[f]),0));
+    const mx=Math.max(1,...r.map(x=>Math.max(+x.rent,Math.abs(+x.company_net))));
+    const chart=r.length>1?`<div class="mchart">${r.map(x=>`<div class="mc"><div class="mc-bars"><i class="b1" style="height:${Math.round(100*(+x.rent)/mx)}%" title="التحصيل ${esc(moneyT(x.rent))}"></i><i class="b2 ${+x.company_net<0?"neg":""}" style="height:${Math.round(100*Math.abs(+x.company_net)/mx)}%" title="صافي الشركة ${esc(moneyT(x.company_net))}"></i></div><span class="mc-l">${mLabel(x.month)}</span></div>`).join("")}<div class="mc-key"><span><i class="b1"></i>التحصيل</span><span><i class="b2"></i>صافي الشركة</span></div></div>`:"";
+    return {title:"ملخص شهري ومقارنة بين الشهور",chart,note:"التحصيل = إيجارات مقبوضة في الشهر. صافي الشركة = نسبة الإدارة + الرسوم − مصاريف الشركة − العمولات (نفس حساب الشركة في الدفتر). الأشهر بتتحسب كاملة.",
+      cols:[{h:"الشهر"},{h:"التحصيل",t:"money"},{h:"رسوم",t:"money"},{h:"عقود جديدة",t:"num"},{h:"إصلاحات الملاك",t:"money"},{h:"مصاريف الشركة",t:"money"},{h:"عمولات",t:"money"},{h:"صافي الشركة",t:"money"},{h:"فرق عن الشهر اللي قبله",t:"money"}],
+      rows:r.map((x,i)=>[mLabel(x.month),+x.rent,+x.fees,x.contracts_count,+x.owner_exp,+x.company_exp,+x.commissions,+x.company_net,i?r2(+x.rent-(+r[i-1].rent)):""]),
+      foot:["الإجمالي",sum("rent"),sum("fees"),r.reduce((s,x)=>s+x.contracts_count,0),sum("owner_exp"),sum("company_exp"),sum("commissions"),sum("company_net"),""]}}
+  if(k==="payroll"){if(!S.repMonth)S.repMonth=S.from.slice(0,7);const ms=S.repMonth+"-01";
+    const r=await q(sb.rpc("rep_payroll",{p_month:ms}));const adj=await q(sb.from("payroll_adj").select("*").eq("month",ms).order("created_at"));const sum=f=>r2(r.reduce((s,x)=>s+(+x[f]),0));
+    const filter=`<label class="f" style="flex-direction:row;align-items:center;gap:8px">الشهر <input type="month" id="repMonth" value="${S.repMonth}" style="width:auto"></label>${lvl("employees")>=2?`<button class="btn sm" data-act="newAdj">+ مكافأة / خصم</button>`:""}${lvl("expenses")>=2?`<button class="btn sm" data-act="paySalary" data-kind="مرتبات">+ صرف مرتب</button><button class="btn sm" data-act="paySalary" data-kind="سلف موظفين">+ سلفة</button>`:""}`;
+    const extra=adj.length?`<h3>مكافآت وخصومات الشهر</h3><div class="tbl-wrap"><table><thead><tr><th>الموظف</th><th>النوع</th><th class="amt">المبلغ</th><th>ملاحظة</th><th></th></tr></thead><tbody>${adj.map(a=>`<tr><td>${esc(lname("employees",a.employee_id))}</td><td>${a.kind==="bonus"?"مكافأة":"خصم"}</td><td class="amt">${money(a.amount)}</td><td class="wrap">${esc(a.note||"")}</td><td>${lvl("employees")>=4?`<button class="btn sm danger" data-act="del" data-t="payroll_adj" data-id="${a.id}">حذف</button>`:""}</td></tr>`).join("")}</tbody></table></div>`:"";
+    return {title:"كشف المرتبات — "+mLabel(ms),filter,extra,note:"مستحق المرتب = الأساسي + مكافآت − خصومات − سلف − مرتب مصروف. إجمالي المستحق = مستحق المرتب + رصيد العمولات. المرتب والسلفة بيتسجلوا كمصروف على الشركة (ببند مرتبات / سلف موظفين) وبيتحسبوا بالشهر اللي اخترته فيه.",
+      cols:[{h:"الموظف"},{h:"المرتب الأساسي",t:"money"},{h:"مكافآت",t:"money"},{h:"خصومات",t:"money"},{h:"سلف",t:"money"},{h:"مرتب مصروف",t:"money"},{h:"مستحق المرتب",t:"money"},{h:"عمولات الشهر",t:"money"},{h:"عمولات مصروفة",t:"money"},{h:"رصيد العمولات",t:"money"},{h:"إجمالي المستحق",t:"money"}],
+      rows:r.map(x=>[x.employee_name,+x.base_salary,+x.bonus,+x.deduction,+x.advances,+x.salary_paid,+x.salary_due,+x.comm_earned,+x.comm_paid,+x.comm_balance,+x.total_due]),
+      foot:["الإجمالي",sum("base_salary"),sum("bonus"),sum("deduction"),sum("advances"),sum("salary_paid"),sum("salary_due"),sum("comm_earned"),sum("comm_paid"),sum("comm_balance"),sum("total_due")]}}
+  if(k==="exp_apt"){const xs=await q(sb.from("expenses").select("apt_id,type,category,amount").eq("status","approved").gte("date",S.from).lte("date",S.to));
+    let coll={};if(!hideCo()&&lvl("reports")>=1){try{(await q(sb.rpc("report_apartments",{p_from:S.from,p_to:S.to}))).forEach(x=>coll[x.apt_id]=+x.collected)}catch(e){}}
+    const hasColl=Object.keys(coll).length>0;const by={};
+    xs.forEach(x=>{const id=x.apt_id||"_";const o=by[id]=by[id]||{n:0,co:0,ow:0,cat:{}};o.n++;x.type==="owner"?o.ow+=+x.amount:o.co+=+x.amount;const c=x.category||"أخرى";o.cat[c]=(o.cat[c]||0)+(+x.amount)});
+    const rows=Object.entries(by).map(([id,o])=>{const tot=o.co+o.ow;const top=Object.entries(o.cat).sort((a,b)=>b[1]-a[1])[0];const c=coll[id];
+      return [id==="_"?"مصروفات عامة (بدون شقة)":lname("apartments",id),o.n,o.co,o.ow,tot,...(hasColl?[c==null?"":+c,c>0?r2(100*tot/c):""]:[]),top?`${top[0]} (${money(top[1])})`:""]}).sort((a,b)=>b[4]-a[4]);
+    const sum=i=>r2(rows.reduce((s,r)=>s+(+r[i]||0),0));
+    return {title:"المصروفات المعتمدة حسب الشقة",note:"مرتبة من الأعلى مصروفاً. «نسبة من التحصيل» = إجمالي المصروف ÷ إيجار الشقة المحصّل في نفس الفترة، وبتساعدك تعرف الشقق اللي بتاكل من إيرادها. المصروفات العامة اللي مش على شقة معيّنة ظاهرة في سطر لوحدها.",
+      cols:[{h:"الشقة"},{h:"عدد",t:"num"},{h:"على الشركة",t:"money"},{h:"على الملاك",t:"money"},{h:"الإجمالي",t:"money"},...(hasColl?[{h:"المحصّل",t:"money"},{h:"نسبة من التحصيل",t:"pct"}]:[]),{h:"أكبر بند"}],rows,
+      foot:["الإجمالي",rows.reduce((s,r)=>s+r[1],0),sum(2),sum(3),sum(4),...(hasColl?[sum(5),""]:[]),""]}}
+  const cs=await q(sb.rpc("report_contracts"));
+  const dur=c=>c.rent_type==="daily"?`${c.days} ليلة`:`${+c.units} شهر (${c.days} يوم)`;
+  const stat=c=>c.end_date<t?"منتهي":c.start_date>t?"قادم":"سارٍ";
+  if(k==="contracts"){const list=cs.filter(c=>c.start_date<=S.to&&c.end_date>=S.from);const sum=f=>list.reduce((s,c)=>s+(+c[f]),0);
+    return {title:"العقود ومدة الإيجار",note:"العقود اللي مدتها بتتقاطع مع الفترة المختارة.",cols:[{h:"العقد",t:"num"},{h:"الشقة"},{h:"المستأجر"},{h:"النوع"},{h:"من",t:"date"},{h:"إلى",t:"date"},{h:"المدة"},{h:"الحالة"},{h:"متبقي",t:"num"},{h:"قيمة العقد",t:"money"},{h:"المحصل",t:"money"},{h:"الباقي",t:"money"},{h:"تأمين محتفظ بيه",t:"money"},{h:"رسوم",t:"money"}],
+      rows:list.map(c=>[c.no,c.apt_name,c.tenant_name,c.rent_type==="daily"?"يومي":"شهري",c.start_date,c.end_date,dur(c),stat(c),c.end_date>=t?`${dayDiff(t,c.end_date)} يوم`:"—",+c.total,+c.paid,+c.remaining,+c.deposit_held,+c.fees_total]),
+      foot:[`${list.length} عقد`,"","","","","","","","",sum("total"),sum("paid"),sum("remaining"),sum("deposit_held"),sum("fees_total")]}}
+  if(k==="arrears"){const list=cs.filter(c=>c.start_date<=t).map(c=>{const due=schedule(c,0).filter(r=>r.due<=t).reduce((s,r)=>s+r.amount,0);return Object.assign({},c,{due:r2(due),late:r2(due-(+c.paid))})}).filter(c=>c.late>0.5||+c.remaining>0.5).sort((a,b)=>b.late-a.late);
+    return {title:"المتأخرات على المستأجرين (حتى النهارده)",note:"المستحق حتى النهارده = مجموع الأقساط اللي تاريخ استحقاقها جه (الشهري: كل شهر في نفس يوم بداية العقد، واليومي: مقدماً عند الاستلام).",cols:[{h:"العقد",t:"num"},{h:"الشقة"},{h:"المستأجر"},{h:"التليفون",t:"num"},{h:"النوع"},{h:"ينتهي",t:"date"},{h:"قيمة العقد",t:"money"},{h:"المستحق حتى اليوم",t:"money"},{h:"المحصل",t:"money"},{h:"متأخر",t:"money"},{h:"باقي العقد كله",t:"money"}],
+      rows:list.map(c=>[c.no,c.apt_name,c.tenant_name,c.tenant_phone||"",c.rent_type==="daily"?"يومي":"شهري",c.end_date,+c.total,c.due,+c.paid,Math.max(c.late,0),+c.remaining]),
+      foot:["الإجمالي","","","","","",list.reduce((s,c)=>s+(+c.total),0),list.reduce((s,c)=>s+c.due,0),list.reduce((s,c)=>s+(+c.paid),0),list.reduce((s,c)=>s+Math.max(c.late,0),0),list.reduce((s,c)=>s+(+c.remaining),0)]}}
+  if(k==="deposits"){const list=cs.filter(c=>+c.deposit_held>0||(+c.deposit_agreed>+c.deposit_in&&c.end_date>=t));
+    return {title:"التأمينات المحتفظ بيها",note:"التأمين أمانة للمستأجرين. العقود المنتهية اللي لسه تأمينها محتفظ بيه لازم يترد أو يتسوّى.",cols:[{h:"العقد",t:"num"},{h:"الشقة"},{h:"المستأجر"},{h:"ينتهي",t:"date"},{h:"الحالة"},{h:"المتفق عليه",t:"money"},{h:"المستلم",t:"money"},{h:"المردود",t:"money"},{h:"المحتفظ بيه",t:"money"},{h:"لسه متحصلش",t:"money"}],
+      rows:list.map(c=>[c.no,c.apt_name,c.tenant_name,c.end_date,c.end_date<t&&+c.deposit_held>0?"منتهي — مستحق الرد":stat(c),+c.deposit_agreed,+c.deposit_in,+c.deposit_out,+c.deposit_held,Math.max(r2(c.deposit_agreed-c.deposit_in),0)]),
+      foot:["الإجمالي","","","","",list.reduce((s,c)=>s+(+c.deposit_agreed),0),list.reduce((s,c)=>s+(+c.deposit_in),0),list.reduce((s,c)=>s+(+c.deposit_out),0),list.reduce((s,c)=>s+(+c.deposit_held),0),list.reduce((s,c)=>s+Math.max(r2(c.deposit_agreed-c.deposit_in),0),0)]}}
+  if(k==="expiring"){const list=cs.filter(c=>c.end_date>=t&&dayDiff(t,c.end_date)<=30&&c.start_date<=t).sort((a,b)=>a.end_date<b.end_date?-1:1);
+    return {title:"عقود تنتهي خلال 30 يوم",cols:[{h:"العقد",t:"num"},{h:"الشقة"},{h:"المستأجر"},{h:"التليفون",t:"num"},{h:"النوع"},{h:"ينتهي",t:"date"},{h:"متبقي",t:"num"},{h:"الباقي عليه",t:"money"},{h:"تأمين محتفظ بيه",t:"money"}],
+      rows:list.map(c=>[c.no,c.apt_name,c.tenant_name,c.tenant_phone||"",c.rent_type==="daily"?"يومي":"شهري",c.end_date,`${dayDiff(t,c.end_date)} يوم`,+c.remaining,+c.deposit_held]),foot:null}}
+}
+V.reports=async()=>{
+  const RL=REPORTS.filter(r=>repAllowed(r[0]));if(!RL.find(r=>r[0]===S.rep))S.rep="cash";
+  const r=await buildReport(S.rep);cache.report=r;
+  const body=r.rows.length?`<div class="tbl-wrap"><table><thead><tr>${r.cols.map(c=>`<th class="${c.t==="money"?"amt":""}">${c.h}</th>`).join("")}</tr></thead><tbody>${r.rows.map(row=>`<tr>${row.map((v,i)=>`<td class="${r.cols[i].t==="money"?"amt":""} ${r.cols[i].h==="البيان"?"wrap":""}">${fmtCell(v,r.cols[i].t)}</td>`).join("")}</tr>`).join("")}</tbody>${r.foot?`<tfoot><tr>${r.foot.map((v,i)=>`<td class="${r.cols[i].t==="money"?"amt":""}">${fmtCell(v,typeof v==="number"?r.cols[i].t:"")}</td>`).join("")}</tr></tfoot>`:""}</table></div>${r.extra||""}`:`<div class="tbl-wrap"><div class="empty">لا توجد بيانات في الفترة دي</div></div>${r.extra||""}`;
+  return `<div class="sechead"><div><h2>التقارير</h2><p class="sub">الفترة من ${dStr(S.from)} إلى ${dStr(S.to)} — غيّرها من فوق.</p></div><div class="btns"><button class="btn" data-act="repPrint">طباعة</button><button class="btn" data-act="repCsv">تصدير Excel</button></div></div>
+  <div class="btns"><select id="repSel" style="width:auto;font-weight:600">${RL.map(([k,l])=>`<option value="${k}" ${k===S.rep?"selected":""}>${l}</option>`).join("")}</select>${r.filter||""}</div>
+  <h3>${esc(r.title)}</h3>${r.note?`<p class="sub">${esc(r.note)}</p>`:""}${r.chart||""}
+  ${r.summary&&r.summary.length?`<div class="tiles">${r.summary.map(([k,v])=>`<div class="tile"><span class="l">${esc(k)}</span><span class="v">${money(v)}</span></div>`).join("")}</div>`:""}${body}`};
+function reportPrintHtml(r){const cell=(v,t)=>v==null||v===""?"":t==="money"?esc(moneyT(v)):t==="pct"?r2(v)+"%":esc(v);
+  return `<h1>${esc(r.title)}</h1><div class="dmeta">${esc(CO().name)} · من ${esc(S.from)} إلى ${esc(S.to)} · طُبع ${esc(today())}</div>${r.note?`<p class="sm2">${esc(r.note)}</p>`:""}
+  <table><thead><tr>${r.cols.map(c=>`<th>${c.h}</th>`).join("")}</tr></thead><tbody>${r.rows.map(row=>`<tr>${row.map((v,i)=>`<td class="${r.cols[i].t==="money"?"amt":""}">${cell(v,r.cols[i].t)}</td>`).join("")}</tr>`).join("")}</tbody>${r.foot?`<tfoot><tr>${r.foot.map((v,i)=>`<td class="${r.cols[i].t==="money"?"amt":""}">${cell(v,typeof v==="number"?r.cols[i].t:"")}</td>`).join("")}</tr></tfoot>`:""}</table>`}
+function exportCsv(name,cols,rows,foot){const e2=v=>{v=v==null?"":String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const val=(v,i)=>typeof v==="number"&&cols[i].t==="money"?r2(v):v;
+  const lines=[cols.map(c=>e2(c.h)).join(","),...rows.map(r=>r.map((v,i)=>e2(val(v,i))).join(",")),...(foot?[foot.map((v,i)=>e2(val(v,i))).join(",")]:[])];
+  downloadBlob(new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}),name+".csv");toast("تم تحميل الملف — افتحه بـ Excel")}
+let tqT=0;document.addEventListener("input",e=>{if(e.target.id==="tq"){clearTimeout(tqT);tqT=setTimeout(async()=>{S.tq=e.target.value;const pos=e.target.selectionStart;await drawTab();const n=$("#tq");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}},300)}});
+document.addEventListener("change",async e=>{
+  if(e.target.id==="af"){S.af=e.target.value;await drawTab()}
+  else if(e.target.id==="aa"){S.aa=e.target.value;await drawTab()}
+  else if(e.target.id==="repSel"){S.rep=e.target.value;S.repBox="";store.set("dk.rep",S.rep);await drawTab()}
+  else if(e.target.id==="repBox"){S.repBox=e.target.value;await drawTab()}
+  else if(e.target.id==="repOwner"){S.repOwner=e.target.value;await drawTab()}
+  else if(e.target.id==="repApt"){S.repApt=e.target.value;await drawTab()}
+  else if(e.target.id==="repMonth"){S.repMonth=e.target.value||S.repMonth;await drawTab()}
+});
+
+/* ---------- v3: dates, installments, whatsapp ---------- */
+const addDays=(d,n)=>{const x=new Date(d+"T00:00");x.setDate(x.getDate()+n);return iso(x)};
+const addMonths=(d,n)=>{const x=new Date(d+"T00:00");const day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+n);const last=new Date(x.getFullYear(),x.getMonth()+1,0).getDate();x.setDate(Math.min(day,last));return iso(x)};
+function schedule(c,paid){const t=today();const tot=r2((+c.unit_price||0)*(+c.units||0));let rows=[];
+  if(c.rent_type==="daily")rows=[{i:1,due:c.start_date,amount:tot}];
+  else{const u=+c.units||0,full=Math.floor(u+1e-9);for(let i=0;i<full;i++)rows.push({i:i+1,due:addMonths(c.start_date,i),amount:+c.unit_price});
+    const rest=r2(tot-full*(+c.unit_price));if(rest>0.5)rows.push({i:full+1,due:addMonths(c.start_date,full),amount:rest})}
+  let left=+paid||0;rows.forEach(r=>{r.paid=r2(Math.min(left,r.amount));left=r2(left-r.paid);r.rem=r2(r.amount-r.paid);
+    r.st=r.rem<=0.5?"paid":r.due<t?"late":dayDiff(t,r.due)<=7?"soon":"later"});
+  return rows}
+const ST_CHIP={paid:["مدفوع",""],late:["متأخر","neg"],soon:["مستحق قريب","warn"],later:["لسه","gray"]};
+function waPhone(p){let d=String(p||"").replace(/[^\d]/g,"");if(!d)return "";if(d.startsWith("00"))d=d.slice(2);else if(d.startsWith("0")&&d.length===11)d="2"+d;else if(d.length===10&&d.startsWith("1"))d="20"+d;return d.length>=10?d:""}
+const waUrl=(phone,text)=>{const p=waPhone(phone);return p?`https://wa.me/${p}?text=${encodeURIComponent(text)}`:""};
+const waBtn=(phone,text,label="واتساب")=>{const u=waUrl(phone,text);return u?`<a class="btn sm wa" href="${u}" target="_blank" rel="noopener">${label}</a>`:`<span class="sub" title="مفيش رقم تليفون">—</span>`};
+function reminderText(c,r){const co=CO().name;const apt=lname("apartments",c.apt_id);
+  return r.st==="late"?`السلام عليكم أ/ ${c.tenant_name}\nنحيط حضرتك علماً إن قسط إيجار ${apt} المستحق بتاريخ ${r.due} بمبلغ ${moneyT(r.rem)} لسه متسددش.\nبرجاء السداد في أقرب وقت. شكراً لحضرتك.\n${co}`
+    :`السلام عليكم أ/ ${c.tenant_name}\nنذكّر حضرتك بقسط إيجار ${apt} المستحق بتاريخ ${r.due} بمبلغ ${moneyT(r.rem)}.\nشكراً لحضرتك.\n${co}`}
+async function dueList(days){const [cs,paid]=await Promise.all([q(sb.from("contracts").select("id,no,apt_id,tenant_name,tenant_phone,rent_type,start_date,end_date,unit_price,units")),paidMap()]);const out=[];
+  cs.forEach(c=>schedule(c,paid[c.id]||0).forEach(r=>{if(r.rem>0.5&&(r.st==="late"||dayDiff(today(),r.due)<=days))out.push({c,r})}));
+  return out.sort((a,b)=>a.r.due<b.r.due?-1:1)}
+async function openSchedule(cid){
+  const c=(cache.contracts||[]).find(x=>x.id===cid)||await q(sb.from("contracts").select("*").eq("id",cid).single());
+  const paid=(await paidMap())[cid]||0;const rows=schedule(c,paid);const canPay=flag("receive")&&lvl("payments")>=2;
+  const late=rows.filter(r=>r.st==="late").reduce((s,r)=>s+r.rem,0);
+  modal(`<div class="modal-h"><h3>أقساط عقد ${esc(c.no)} — ${esc(c.tenant_name)}</h3><button class="btn sm" data-close>إغلاق</button></div>
+   <div class="tiles"><div class="tile"><span class="l">قيمة العقد</span><span class="v">${money(total(c))}</span></div><div class="tile"><span class="l">المحصل</span><span class="v">${money(paid)}</span></div><div class="tile"><span class="l">المتأخر لحد النهارده</span><span class="v ${late>0?"neg":""}">${money(late)}</span></div></div>
+   <p class="sub">${c.rent_type==="daily"?"الإيجار اليومي بيتدفع مقدماً عند الاستلام.":"كل شهر بيستحق في نفس يوم بداية العقد. المدفوع بيتوزع على الأقساط بالترتيب."}</p>
+   <div class="tbl-wrap"><table><thead><tr><th>#</th><th>تاريخ الاستحقاق</th><th class="amt">القسط</th><th class="amt">المدفوع</th><th class="amt">الباقي</th><th>الحالة</th><th></th></tr></thead><tbody>
+   ${rows.map(r=>`<tr><td class="num">${r.i}</td><td>${dStr(r.due)}</td><td class="amt">${money(r.amount)}</td><td class="amt">${money(r.paid)}</td><td class="amt ${r.st==="late"?"neg":""}">${money(r.rem)}</td><td><span class="chip ${ST_CHIP[r.st][1]}">${ST_CHIP[r.st][0]}</span></td>
+     <td><div class="btns">${r.rem>0.5?waBtn(c.tenant_phone,reminderText(c,r),"تذكير واتساب"):""}${r.rem>0.5&&canPay?`<button class="btn sm" data-act="payInst" data-id="${c.id}" data-amt="${r.rem}">تحصيل</button>`:""}</div></td></tr>`).join("")}
+   </tbody></table></div>${!waPhone(c.tenant_phone)?`<p class="sub">مفيش رقم تليفون صحيح للمستأجر، فزرار الواتساب مش هيظهر. ضيفه من تعديل العقد.</p>`:""}`,1);
+}
+function renewContract(id){const c=(cache.contracts||[]).find(x=>x.id===id);if(!c)return;
+  const start=c.rent_type==="daily"?c.end_date:addDays(c.end_date,1);
+  const end=c.rent_type==="daily"?addDays(start,Math.max(1,Math.round(+c.units||1))):addDays(addMonths(start,Math.max(1,Math.round(+c.units||1))),-1);
+  openContract(null,{_renew:1,apt_id:c.apt_id,tenant_id:c.tenant_id,tenant_name:c.tenant_name,tenant_nid:c.tenant_nid,tenant_phone:c.tenant_phone,tenant_nat:c.tenant_nat,
+    rent_type:c.rent_type,unit_price:c.unit_price,units:c.units,deposit:c.deposit,company_pct:c.company_pct,employee_id:c.employee_id,notes:c.notes,start_date:start,end_date:end,sign_date:today()})}
+
+/* ---------- إنهاء مبكر ---------- */
+async function openEarlyTermForm(contractId){
+  const c=(cache.contracts||[]).find(x=>x.id===contractId)||await q(sb.from("contracts").select("*").eq("id",contractId).single());
+  const tot=total(c);
+  const paidRes=await paidMap();const paid=paidRes[contractId]||0;
+  let currentSurplus=0;
+  const m=modal(`<div class="modal-h"><h3>إنهاء مبكر — عقد ${esc(c.no)}</h3><button class="btn sm" data-close>إغلاق</button></div>
+   <div class="tiles">
+    <div class="tile"><span class="l">بداية العقد</span><span class="v">${dStr(c.start_date)}</span></div>
+    <div class="tile"><span class="l">نهاية العقد الأصلية</span><span class="v">${dStr(c.end_date)}</span></div>
+    <div class="tile"><span class="l">قيمة العقد الكلية</span><span class="v">${money(tot)}</span></div>
+    <div class="tile"><span class="l">المحصل حتى الآن</span><span class="v">${money(paid)}</span></div>
+   </div>
+   <div class="srow" style="gap:14px;flex-direction:column">
+    <label class="f">تاريخ المغادرة الفعلي<input type="date" id="et_date" min="${c.start_date}" max="${addDays(c.end_date,-1)}" value="${today()<=addDays(c.end_date,-1)?today():addDays(c.end_date,-1)}"></label>
+    <label class="f">سبب الإنهاء المبكر<input type="text" id="et_reason" placeholder="مثلاً: سفر مفاجئ، مشكلة في الشقة…"></label>
+    <div id="et_calc" class="banner" style="background:var(--surface2)">اختر تاريخ المغادرة لحساب الفائض</div>
+    <div id="et_dist_wrap" style="display:none;flex-direction:column;gap:10px">
+     <p class="sub" style="margin:0">الفائض بيدخل خزنة الشركة تلقائياً — لو عايز تصرف منه:</p>
+     <table style="width:100%;border-collapse:collapse;table-layout:fixed">
+      <tr>
+       <td style="width:50%;padding-left:6px"><label class="f">مكرمة للمالك (اختياري)<input type="number" id="et_owner" min="0" step="0.01" value="0" placeholder="0"></label></td>
+       <td style="width:50%;padding-right:6px"><label class="f">رد للعميل (اختياري)<input type="number" id="et_client" min="0" step="0.01" value="0" placeholder="0"></label></td>
+      </tr>
+     </table>
+     <div id="et_remain" class="banner" style="background:var(--surface2)">يفضل للشركة: —</div>
+    </div>
+   </div>
+   <div id="et_err" class="err"></div>
+   <div class="btns"><button class="btn primary" id="et_save">تأكيد الإنهاء المبكر</button><button class="btn" data-close>إلغاء</button></div>`,1);
+  const calcDiv=m.querySelector("#et_calc");
+  const distWrap=m.querySelector("#et_dist_wrap");
+  const remainDiv=m.querySelector("#et_remain");
+  const updateRemain=()=>{
+    const ow=r2(+(m.querySelector("#et_owner").value)||0);
+    const cl=r2(+(m.querySelector("#et_client").value)||0);
+    const left=r2(currentSurplus-ow-cl);
+    if(left<-0.01){
+      remainDiv.innerHTML=`<span style="color:var(--neg)">⚠ المبالغ أكبر من الفائض بـ ${money(-left)}</span>`;
+    } else {
+      remainDiv.innerHTML=`يفضل للشركة: <b>${money(Math.max(left,0))}</b>`;
+    }
+  };
+  const calcSurplus=()=>{
+    const d=m.querySelector("#et_date").value;if(!d)return;
+    const start=c.start_date,end=c.end_date;
+    if(d>=end){calcDiv.textContent="التاريخ ده مش أبكر من نهاية العقد";distWrap.style.display="none";return}
+    if(d<start){calcDiv.textContent="التاريخ قبل بداية العقد";distWrap.style.display="none";return}
+    const totalDays=(new Date(end)-new Date(start))/86400000+1;
+    const actualDays=(new Date(d)-new Date(start))/86400000+1;
+    const surplus=r2(paid*(totalDays-actualDays)/totalDays);
+    currentSurplus=surplus;
+    const ownerPct=100-(+c.company_pct||0);
+    if(surplus<=0){
+      calcDiv.innerHTML=`<b>لا يوجد فائض</b> — الأيام الفعلية (${actualDays}) تستنفذ كل المحصل`;
+      distWrap.style.display="none";
+    } else {
+      calcDiv.innerHTML=`<b>الفائض الإجمالي: ${money(surplus)}</b> · عن ${Math.round(totalDays-actualDays)} يوم · يدخل خزنة الشركة`;
+      distWrap.style.display="flex";
+      m.querySelector("#et_owner").value=0;
+      m.querySelector("#et_client").value=0;
+      updateRemain();
+    }
+  };
+  m.querySelector("#et_date").addEventListener("input",calcSurplus);
+  ["#et_owner","#et_client"].forEach(id=>m.querySelector(id).addEventListener("input",updateRemain));
+  calcSurplus();
+  m.querySelector("#et_save").onclick=async()=>{
+    const er=m.querySelector("#et_err");er.textContent="";
+    const endDate=m.querySelector("#et_date").value;
+    const reason=m.querySelector("#et_reason").value.trim();
+    if(!endDate){er.textContent="اختر تاريخ المغادرة";return}
+    if(endDate>=c.end_date){er.textContent="التاريخ ده مش أبكر من نهاية العقد";return}
+    const toOwner=r2(+(m.querySelector("#et_owner").value)||0);
+    const toClient=r2(+(m.querySelector("#et_client").value)||0);
+    if(currentSurplus>0&&r2(toOwner+toClient)>currentSurplus+0.01){
+      er.textContent=`المبالغ أكبر من الفائض (${money(currentSurplus)})`;return;
+    }
+    try{
+      m.querySelector("#et_save").disabled=true;
+      await q(sb.rpc("early_terminate_contract",{p_contract_id:contractId,p_end_date:endDate,p_reason:reason||null,p_to_owner:toOwner,p_to_client:toClient}));
+      closeModal();toast("تم الإنهاء المبكر للعقد ✔");await reloadAll();
+    }catch(e){er.textContent=errMsg(e);m.querySelector("#et_save").disabled=false}
+  };
+}
+
+/* ---------- v3: calendar ---------- */
+V.calendar=async()=>{
+  const m=S.calMonth||today().slice(0,7);S.calMonth=m;const [y,mo]=m.split("-").map(Number);const n=new Date(y,mo,0).getDate();const first=`${m}-01`,last=`${m}-${pad(n)}`;
+  const cs=await q(sb.from("contracts").select("id,no,apt_id,tenant_name,rent_type,start_date,end_date").lte("start_date",last).gte("end_date",first));cache.calContracts=cs;
+  const apts=(S.L.apartments||[]);const t=today();const canNew=lvl("contracts")>=2;
+  const wd=["ح","ن","ث","ر","خ","ج","س"];
+  const head=Array.from({length:n},(_,i)=>{const d=`${m}-${pad(i+1)}`;const w=new Date(d+"T00:00").getDay();return `<div class="cd ${w===5?"fri":""} ${d===t?"tod":""}"><b>${i+1}</b><span>${wd[w]}</span></div>`}).join("");
+  const rows=apts.map(a=>{const mine=cs.filter(c=>c.apt_id===a.id);let occ=new Set();
+    const bars=mine.map(c=>{const oe=c.rent_type==="daily"?(c.end_date>c.start_date?addDays(c.end_date,-1):c.start_date):c.end_date;const s=c.start_date<first?first:c.start_date,e=oe>last?last:oe;if(e<s)return "";
+      for(let d=+s.slice(8);d<=+e.slice(8);d++)occ.add(d);const st=c.end_date<t?"past":c.start_date>t?"next":"now";
+      return `<button class="bar ${st}" style="grid-column:${+s.slice(8)}/${+e.slice(8)+1}" data-act="calOpen" data-id="${c.id}" title="${esc(c.no)} — ${esc(c.tenant_name)} (${esc(c.start_date)} ← ${esc(c.end_date)})">${esc(c.tenant_name)}</button>`}).join("");
+    const cells=Array.from({length:n},(_,i)=>`<div class="cc${canNew?" free":""}" style="grid-column:${i+1}" ${canNew?`data-act="calNew" data-apt="${a.id}" data-d="${m}-${pad(i+1)}"`:""}></div>`).join("");
+    return `<div class="crow"><div class="cname"><b>${esc(a.name)}</b><span class="sub">إشغال ${Math.round(100*occ.size/n)}%</span></div><div class="cgrid" style="grid-template-columns:repeat(${n},minmax(30px,1fr))">${cells}${bars}</div></div>`}).join("");
+  const mName=new Date(y,mo-1,1).toLocaleDateString("ar-EG",{month:"long",year:"numeric"});
+  return `<div class="sechead"><div><h2>تقويم الحجوزات</h2><p class="sub">كل الشقق في الشهر. اضغط على الحجز لتفاصيله${canNew?"، أو على يوم فاضي لعقد جديد":""}.</p></div>
+   <div class="btns"><button class="btn sm" data-act="calMove" data-d="-1">→ الشهر اللي فات</button><b style="min-width:120px;text-align:center">${esc(mName)}</b><button class="btn sm" data-act="calMove" data-d="1">الشهر الجاي ←</button><button class="btn sm" data-act="calMove" data-d="0">النهارده</button></div></div>
+   <div class="legend"><span class="bar now">ساري</span><span class="bar next">قادم</span><span class="bar past">منتهي</span></div>
+   ${apts.length?`<div class="cal"><div class="crow chead"><div class="cname"></div><div class="cgrid" style="grid-template-columns:repeat(${n},minmax(30px,1fr))">${head}</div></div>${rows}</div>`:`<div class="empty">ضيف شقق الأول</div>`}`};
+function calContractModal(id){const c=(cache.calContracts||[]).find(x=>x.id===id);
+  const m=modal(`<div class="modal-h"><h3>عقد ${esc(c.no)} — ${esc(c.tenant_name)}</h3><button class="btn sm" data-close>إغلاق</button></div>
+   <p>${esc(lname("apartments",c.apt_id))} · ${c.rent_type==="daily"?"يومي":"شهري"} · من ${dStr(c.start_date)} إلى ${dStr(c.end_date)}</p>
+   <div class="btns"><button class="btn" id="cs1">الأقساط</button><button class="btn" id="cs2">محاضر الاستلام والتسليم</button></div>`);
+  m.querySelector("#cs1").onclick=()=>openSchedule(id);m.querySelector("#cs2").onclick=()=>openHandovers(id)}
+
+/* ---------- v3: tenants ---------- */
+V.tenants=async()=>{
+  const [ts,cs,paid]=await Promise.all([q(sb.from("tenants").select("*").order("name")),q(sb.from("contracts").select("id,tenant_id,end_date,start_date")),paidMap().catch(()=>({}))]);cache.tenants=ts;
+  const by={};cs.forEach(c=>{(by[c.tenant_id]=by[c.tenant_id]||[]).push(c)});const f=(S.tq||"").trim();
+  const list=ts.filter(t=>!f||[t.name,t.phone,t.nid].some(x=>String(x||"").includes(f)));
+  const rows=list.map(t=>{const mine=by[t.id]||[];const lastEnd=mine.map(c=>c.end_date).sort().pop();const pd=mine.reduce((s,c)=>s+(paid[c.id]||0),0);
+    return `<tr><td><button class="btn link" data-act="tenant" data-id="${t.id}">${esc(t.name)}</button>${t.blacklisted?` <span class="chip neg">⛔ قائمة سوداء</span>`:""}</td><td class="num">${esc(t.phone||"")}</td><td class="num">${esc(t.nid||"")}</td><td>${esc(t.nat||"")}</td><td class="num">${mine.length}</td><td>${dStr(lastEnd)}</td><td class="amt">${money(pd)}</td>
+     <td><div class="btns">${t.phone?waBtn(t.phone,`السلام عليكم أ/ ${t.name}\n${CO().name}`):""}${lvl("tenants")>=3?`<button class="btn sm" data-act="editTenant" data-id="${t.id}">تعديل</button>`:""}${lvl("tenants")>=4?`<button class="btn sm danger" data-act="del" data-t="tenants" data-id="${t.id}">حذف</button>`:""}</div></td></tr>`});
+  return `<div class="sechead"><div><h2>المستأجرين</h2><p class="sub">ملف لكل مستأجر بيتعمل لوحده من العقود. فيه تاريخه ومستنداته، وتقدر تعلّم على اللي عمل مشاكل.</p></div>${lvl("tenants")>=2?`<button class="btn primary" data-act="newTenant">+ مستأجر</button>`:""}</div>
+  <div><input id="tq" placeholder="ابحث بالاسم أو التليفون أو الرقم القومي" value="${esc(S.tq||"")}" style="max-width:420px"></div>
+  ${table([["الاسم"],["التليفون"],["الرقم القومي / الجواز"],["الجنسية"],["عقود"],["آخر عقد ينتهي"],["إجمالي المدفوع","amt"],[""]],rows)}`};
+function tenantForm(t){formModal({title:t?"تعديل مستأجر":"مستأجر جديد",values:t?Object.assign({},t,{blacklisted:t.blacklisted?"1":"0"}):{blacklisted:"0"},fields:[
+  {k:"name",label:"الاسم",req:1},{k:"phone",label:"التليفون"},{k:"nid",label:"الرقم القومي / الجواز"},{k:"nat",label:"الجنسية"},{k:"address",label:"العنوان"},
+  {k:"blacklisted",label:"قائمة سوداء",type:"select",opts:()=>[["0","لا"],["1","نعم — ماينفعش يأجّر تاني من غير موافقة المدير"]]},{k:"blacklist_reason",label:"السبب",full:1},{k:"notes",label:"ملاحظات",type:"textarea"}],
+  onSave:async out=>{out.blacklisted=out.blacklisted==="1";if(out.nid==="")out.nid=null;await saveRow("tenants",t&&t.id,out)}})}
+async function openTenant(id){
+  const [t,cs,docs,paid]=await Promise.all([q(sb.from("tenants").select("*").eq("id",id).single()),q(sb.from("contracts").select("*").eq("tenant_id",id).order("start_date",{ascending:false})),q(sb.from("attachments").select("id,name,mime,size,created_at").eq("tenant_id",id).order("created_at")),paidMap().catch(()=>({}))]);
+  const canUp=lvl("tenants")>=2||lvl("contracts")>=2;
+  const m=modal(`<div class="modal-h"><h3>${esc(t.name)}</h3><button class="btn sm" data-close>إغلاق</button></div>
+   ${t.blacklisted?`<div class="banner" style="background:var(--neg-soft);color:var(--neg)">⛔ قائمة سوداء: ${esc(t.blacklist_reason||"بدون سبب مكتوب")}</div>`:""}
+   <p>التليفون: <span class="num">${esc(t.phone||"—")}</span> · الرقم القومي/الجواز: <span class="num">${esc(t.nid||"—")}</span> · الجنسية: ${esc(t.nat||"—")}${t.address?` · ${esc(t.address)}`:""}</p>${t.notes?`<p class="sub">${esc(t.notes)}</p>`:""}
+   <h3>العقود (${cs.length})</h3>${cs.length?`<div class="tbl-wrap"><table><thead><tr><th>العقد</th><th>الشقة</th><th>من</th><th>إلى</th><th class="amt">القيمة</th><th class="amt">المدفوع</th></tr></thead><tbody>${cs.map(c=>`<tr><td class="num">${esc(c.no)}</td><td>${esc(lname("apartments",c.apt_id))}</td><td>${dStr(c.start_date)}</td><td>${dStr(c.end_date)}</td><td class="amt">${money(total(c))}</td><td class="amt">${money(paid[c.id]||0)}</td></tr>`).join("")}</tbody></table></div>`:`<div class="muted">لا يوجد</div>`}
+   <h3>المستندات (${docs.length})</h3><p class="sub">صورة البطاقة أو الباسبور أو العقد الموقّع. الصور بتتصغّر تلقائياً.</p>
+   <div class="docs">${docs.map(d=>`<div class="doccard"><button class="btn link" data-act="docView" data-id="${d.id}">${d.mime.startsWith("image/")?"🖼️":"📄"} ${esc(d.name)}</button><span class="sub">${Math.round((d.size||0)/1024)} ك.ب</span>${lvl("tenants")>=4||isAdmin()?`<button class="btn sm danger" data-act="docDel" data-id="${d.id}" data-tenant="${id}">حذف</button>`:""}</div>`).join("")||`<span class="muted">مفيش مستندات</span>`}</div>
+   ${canUp?`<div class="btns"><label class="btn">+ رفع مستند<input type="file" id="docUp" accept="image/*,application/pdf" hidden multiple></label><span class="sub" id="upSt"></span></div>`:""}`,1);
+  const up=m.querySelector("#docUp");if(up)up.onchange=async()=>{const st=m.querySelector("#upSt");for(const f of up.files){st.textContent="جاري رفع "+f.name+"…";
+    try{const d=await fileToData(f);await q(sb.from("attachments").insert({tenant_id:id,name:f.name,mime:d.mime,data:d.data,size:d.size}));}catch(e){toast(errMsg(e),1)}}
+    toast("تم الرفع");openTenant(id)};
+}
+function fileToData(f){return new Promise((res,rej)=>{
+  if(f.type==="application/pdf"){if(f.size>1400000)return rej(new Error("ملف الـ PDF كبير (أكتر من 1.4 ميجا). صوّره كصورة بدل كده"));const r=new FileReader();r.onload=()=>res({mime:f.type,data:r.result,size:f.size});r.onerror=()=>rej(new Error("تعذر قراءة الملف"));r.readAsDataURL(f);return}
+  if(!f.type.startsWith("image/"))return rej(new Error("مسموح بصور أو PDF بس"));
+  const img=new Image();const u=URL.createObjectURL(f);img.onload=()=>{const max=1400;let w=img.width,h=img.height;if(Math.max(w,h)>max){const k=max/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}
+    const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(u);const data=c.toDataURL("image/jpeg",0.75);res({mime:"image/jpeg",data,size:Math.round(data.length*0.75)})};
+  img.onerror=()=>rej(new Error("تعذر قراءة الصورة"));img.src=u})}
+async function viewDoc(id){const w=window.open("","_blank");try{const d=await q(sb.from("attachments").select("*").eq("id",id).single());
+  if(!w){toast("المتصفح منع فتح نافذة جديدة",1);return}
+  if(d.mime.startsWith("image/")){w.document.write(`<!doctype html><title>${esc(d.name)}</title><body style="margin:0;background:#222;display:flex;justify-content:center"><img src="${d.data}" style="max-width:100%"></body>`);w.document.close()}
+  else{const b=await (await fetch(d.data)).blob();w.location.href=URL.createObjectURL(b)}}catch(e){if(w)w.close();toast(errMsg(e),1)}}
+
+/* ---------- v3: maintenance ---------- */
+const PRI={low:["عادي منخفض","gray"],normal:["عادي",""],urgent:["عاجل","neg"]};
+const MST={open:["جديد","warn"],in_progress:["جاري الشغل","copper"],done:["خلص",""],cancelled:["ملغي","gray"]};
+V.maintenance=async()=>{
+  const f=S.mf||"active";let qq=sb.from("maintenance").select("*").order("created_at",{ascending:false}).limit(500);
+  const all=await q(qq);cache.maint=all;const list=all.filter(x=>f==="all"?true:f==="active"?["open","in_progress"].includes(x.status):x.status===f);
+  const me=S.user.id;const canEdit=x=>lvl("maintenance")>=3||x.assigned_to===me;
+  const rows=list.map(x=>`<tr><td class="num">#${esc(x.no)}</td><td>${esc(lname("apartments",x.apt_id))}</td><td class="wrap"><b>${esc(x.title)}</b>${x.details?`<div class="sub">${esc(x.details)}</div>`:""}${x.reported_by?`<div class="sub">بلّغ: ${esc(x.reported_by)}</div>`:""}</td>
+    <td><span class="chip ${PRI[x.priority][1]}">${PRI[x.priority][0]}</span></td><td><span class="chip ${MST[x.status][1]}">${MST[x.status][0]}</span></td><td>${x.assigned_to?esc(lname("users",x.assigned_to)):"—"}</td><td>${dStr(x.created_at.slice(0,10))}</td>
+    <td class="amt">${x.cost?money(x.cost)+`<div class="sub">${x.charge_to==="owner"?"على الملاك":"على الشركة"}</div>`:""}</td>
+    <td><div class="btns">${canEdit(x)&&x.status==="open"?`<button class="btn sm" data-act="mStart" data-id="${x.id}">بدأ الشغل</button>`:""}${canEdit(x)&&["open","in_progress"].includes(x.status)?`<button class="btn sm primary" data-act="mDone" data-id="${x.id}">إنهاء</button>`:""}${lvl("maintenance")>=3?`<button class="btn sm" data-act="mEdit" data-id="${x.id}">تعديل</button>`:""}${lvl("maintenance")>=4?`<button class="btn sm danger" data-act="del" data-t="maintenance" data-id="${x.id}">حذف</button>`:""}</div></td></tr>`);
+  const cnt=k=>all.filter(x=>k==="active"?["open","in_progress"].includes(x.status):k==="all"?1:x.status===k).length;
+  return `<div class="sechead"><div><h2>طلبات الصيانة</h2><p class="sub">سجّل أي عطل، وحدد مين مسؤول عنه. لما يخلص اكتب التكلفة، وهتتسجل مصروف على الشركة أو على الملاك (وبتمشي على قواعد اعتماد المصروفات).</p></div>${lvl("maintenance")>=2?`<button class="btn primary" data-act="mNew">+ طلب صيانة</button>`:""}</div>
+  <div class="btns">${[["active","المفتوحة"],["done","اللي خلصت"],["cancelled","الملغية"],["all","الكل"]].map(([k,l])=>`<button class="btn sm ${f===k?"primary":""}" data-act="mFilter" data-f="${k}">${l} (${cnt(k)})</button>`).join("")}</div>
+  ${table([["رقم"],["الشقة"],["المشكلة"],["الأولوية"],["الحالة"],["المسؤول"],["التاريخ"],["التكلفة","amt"],[""]],rows)}`};
+function maintForm(x,preApt){formModal({title:x?`تعديل طلب صيانة #${x.no}`:"طلب صيانة جديد",values:x||{priority:"normal",apt_id:preApt||"",assigned_to:lvl("maintenance")<3?S.user.id:""},fields:[
+  {k:"apt_id",label:"الشقة",type:"select",req:1,opts:optsL("apartments","— اختر الشقة —")},{k:"title",label:"المشكلة",req:1,hint:"مثلاً: تكييف الصالة مش بيبرّد"},
+  {k:"priority",label:"الأولوية",type:"select",opts:()=>Object.entries(PRI).map(([k,v])=>[k,v[0]])},{k:"assigned_to",label:"المسؤول عنه",type:"select",opts:()=>[["","— مش محدد —"],...(S.L.users||[]).map(u=>[u.id,u.name])]},
+  {k:"reported_by",label:"مين بلّغ",hint:"مثلاً: النزيل، المالك، العامل"},...(x?[{k:"status",label:"الحالة",type:"select",opts:()=>Object.entries(MST).filter(([k])=>k!=="done"||x.status==="done").map(([k,v])=>[k,v[0]])}]:[]),
+  {k:"details",label:"تفاصيل",type:"textarea"}],onSave:async out=>{await saveRow("maintenance",x&&x.id,out)}})}
+function maintDone(x){formModal({title:`إنهاء طلب صيانة #${x.no}`,values:{charge_to:"company"},fields:[{k:"cost",label:"التكلفة (لو مفيش سيبها فاضية)",type:"number"},
+  {k:"charge_to",label:"التكلفة على",type:"select",opts:()=>[["company","الشركة (صيانة بسيطة)"],["owner","الملاك (إصلاح كبير)"]]},{k:"note",label:"اللي اتعمل",full:1}],
+  extraHtml:`<p class="sub">لو كتبت تكلفة هيتعمل مصروف بيها على خزنتك${flag("approve")?"":"، ويستنى اعتماد مدير النظام"}.</p>`,
+  onSave:async out=>{await q(sb.rpc("complete_maintenance",{p_id:x.id,p_cost:out.cost||0,p_charge_to:out.charge_to,p_note:out.note||""}))}})}
+
+/* ---------- v3: apartment inventory + handovers + meter ---------- */
+async function openItems(aptId){const items=await q(sb.from("apt_items").select("*").eq("apt_id",aptId).order("sort").order("created_at"));const can=lvl("apartments")>=3;
+  const m=modal(`<div class="modal-h"><h3>جرد محتويات ${esc(lname("apartments",aptId))}</h3><button class="btn sm" data-close>إغلاق</button></div>
+   <p class="sub">القائمة دي بتظهر في محضر الاستلام والتسليم لكل نزيل.</p>
+   <div class="tbl-wrap"><table><thead><tr><th>الصنف</th><th>العدد</th><th>ملاحظات</th><th></th></tr></thead><tbody>${items.map(i=>`<tr><td>${esc(i.name)}</td><td class="num">${esc(i.qty)}</td><td>${esc(i.notes||"")}</td><td>${can?`<button class="btn sm danger" data-act="itemDel" data-id="${i.id}" data-apt="${aptId}">حذف</button>`:""}</td></tr>`).join("")||`<tr><td colspan="4" class="muted">القائمة فاضية</td></tr>`}</tbody></table></div>
+   ${can?`<div class="srow" style="grid-template-columns:1fr 80px 1fr auto"><input id="in_name" placeholder="الصنف (مثلاً: تكييف شارب 1.5 حصان)"><input id="in_qty" type="number" value="1" dir="ltr"><input id="in_notes" placeholder="ملاحظات"><button class="btn primary" id="in_add">إضافة</button></div>
+   ${!items.length?`<div class="btns"><span class="sub">أو ابدأ بقائمة جاهزة:</span><button class="btn sm" id="in_tpl">إضافة قائمة أساسية</button></div>`:""}`:""}
+   <div class="btns"><button class="btn" id="in_print">طباعة قائمة الجرد</button></div>`,1);
+  const add=async rows=>{try{await q(sb.from("apt_items").insert(rows));openItems(aptId)}catch(e){toast(errMsg(e),1)}};
+  const b=m.querySelector("#in_add");if(b)b.onclick=()=>{const n=m.querySelector("#in_name").value.trim();if(!n)return;add([{apt_id:aptId,name:n,qty:+m.querySelector("#in_qty").value||1,notes:m.querySelector("#in_notes").value.trim()||null,sort:items.length}])};
+  const tp=m.querySelector("#in_tpl");if(tp)tp.onclick=()=>add(["تكييف","تلفزيون","ريسيفر ورموت","ثلاجة","بوتاجاز","غسالة","سخان","سرير","مرتبة","دولاب","كنبة / أنتريه","ترابيزة سفرة وكراسي","ستائر","مفاتيح الشقة"].map((n,i)=>({apt_id:aptId,name:n,qty:1,sort:i})));
+  m.querySelector("#in_print").onclick=()=>printHtml("جرد "+lname("apartments",aptId),`<h1>قائمة جرد محتويات ${esc(lname("apartments",aptId))}</h1><div class="dmeta">${esc(CO().name)}</div><table><thead><tr><th>الصنف</th><th>العدد</th><th>ملاحظات</th></tr></thead><tbody>${items.map(i=>`<tr><td>${esc(i.name)}</td><td>${esc(i.qty)}</td><td>${esc(i.notes||"")}</td></tr>`).join("")}</tbody></table>`)}
+async function openHandovers(cid){
+  const c=(cache.contracts||[]).find(x=>x.id===cid)||await q(sb.from("contracts").select("*").eq("id",cid).single());
+  const hs=await q(sb.from("handovers").select("*").eq("contract_id",cid));const hin=hs.find(h=>h.kind==="checkin"),hout=hs.find(h=>h.kind==="checkout");
+  const kwh=+CO().kwh||0;const cons=hin&&hout&&hin.meter!=null&&hout.meter!=null?r2(hout.meter-hin.meter):null;const bad=hout?hout.items.filter(i=>!i.ok):[];const can=lvl("contracts")>=2;
+  const card=(h,k,l)=>`<div class="panel"><h3>${l}</h3>${h?`<p>التاريخ: ${dStr(h.date)}${h.meter!=null?` · قراءة العداد: <b class="num">${esc(h.meter)}</b>`:""}</p><p class="sub">${h.items.length} صنف، منها ${h.items.filter(i=>!i.ok).length} فيها ملاحظة${h.notes?` · ${esc(h.notes)}`:""}</p>
+    <div class="btns">${can?`<button class="btn sm" data-act="hoForm" data-id="${cid}" data-kind="${k}">تعديل</button>`:""}<button class="btn sm" data-act="hoPrint" data-id="${cid}" data-kind="${k}">طباعة المحضر</button></div>`
+    :`<p class="muted">لسه ما اتعملش</p>${can?`<button class="btn sm primary" data-act="hoForm" data-id="${cid}" data-kind="${k}">عمل ${l}</button>`:""}`}</div>`;
+  const canFee=flag("receive")&&lvl("fees")>=2;
+  const m=modal(`<div class="modal-h"><h3>الاستلام والتسليم — عقد ${esc(c.no)} (${esc(c.tenant_name)})</h3><button class="btn sm" data-close>إغلاق</button></div>
+   <div class="grid2">${card(hin,"checkin","محضر استلام النزيل للشقة")}${card(hout,"checkout","محضر تسليم الشقة (خروج النزيل)")}</div>
+   ${cons!=null?`<div class="panel"><h3>الكهرباء</h3><p>الاستهلاك: <b class="num">${esc(cons)}</b> كيلووات${kwh?` × ${esc(kwh)} ج.م = <b>${money(cons*kwh)}</b>`:` — <span class="sub">حدد سعر الكيلووات من الإعدادات عشان يتحسب المبلغ</span>`}</p>${canFee&&kwh&&cons>0?`<button class="btn sm primary" id="hoElec">تحصيل رسوم الكهرباء</button>`:""}</div>`:""}
+   ${bad.length?`<div class="panel"><h3>ملاحظات التسليم</h3><ul>${bad.map(i=>`<li>${esc(i.name)}${i.note?` — ${esc(i.note)}`:""}</li>`).join("")}</ul>${canFee?`<button class="btn sm" id="hoDmg">تحصيل رسوم تلفيات</button>`:""}<span class="sub"> أو خصمها من التأمين وأنت بترده.</span></div>`:""}`,1);
+  const e=m.querySelector("#hoElec");if(e)e.onclick=()=>openFee(null,cid,{fee_type:"كهرباء",amount:r2(cons*kwh),note:`استهلاك ${cons} ك.و من ${hin.meter} إلى ${hout.meter}`});
+  const d=m.querySelector("#hoDmg");if(d)d.onclick=()=>openFee(null,cid,{fee_type:"تلفيات",note:bad.map(i=>i.name+(i.note?` (${i.note})`:"")).join("، ")});
+}
+async function handoverForm(cid,kind){
+  const c=(cache.contracts||[]).find(x=>x.id===cid)||await q(sb.from("contracts").select("*").eq("id",cid).single());
+  const [items,hs]=await Promise.all([q(sb.from("apt_items").select("*").eq("apt_id",c.apt_id).order("sort").order("created_at")),q(sb.from("handovers").select("*").eq("contract_id",cid))]);
+  const cur=hs.find(h=>h.kind===kind);const prevIn=hs.find(h=>h.kind==="checkin");
+  const list=cur?cur.items:(kind==="checkout"&&prevIn?prevIn.items.map(i=>({name:i.name,qty:i.qty,ok:true,note:""})):items.map(i=>({name:i.name,qty:i.qty,ok:true,note:""})));
+  const l=kind==="checkin"?"محضر استلام النزيل للشقة":"محضر تسليم الشقة";
+  const m=modal(`<div class="modal-h"><h3>${l} — ${esc(c.tenant_name)}</h3><button class="btn sm" data-close>إغلاق</button></div>
+   <div class="grid2"><label class="f">التاريخ<input type="date" id="ho_date" value="${esc(cur?cur.date:(kind==="checkin"?c.start_date:today()))}"></label><label class="f">قراءة عداد الكهرباء<input type="number" step="any" dir="ltr" id="ho_meter" value="${esc(cur&&cur.meter!=null?cur.meter:"")}">${kind==="checkout"&&prevIn&&prevIn.meter!=null?`<span class="sub">قراءة الاستلام: ${esc(prevIn.meter)}</span>`:""}</label></div>
+   ${list.length?`<div class="tbl-wrap"><table><thead><tr><th>الصنف</th><th>العدد</th><th>سليم</th><th>ملاحظة</th></tr></thead><tbody>${list.map((i,ix)=>`<tr><td>${esc(i.name)}</td><td class="num">${esc(i.qty)}</td><td><input type="checkbox" data-ok="${ix}" ${i.ok?"checked":""} style="width:auto"></td><td><input data-note="${ix}" value="${esc(i.note||"")}" placeholder="مثلاً: مكسور، ناقص واحد"></td></tr>`).join("")}</tbody></table></div>`
+    :`<div class="banner">مفيش قائمة جرد للشقة دي. ضيفها من شاشة الشقق ← زرار "الجرد".</div>`}
+   <label class="f">ملاحظات عامة<textarea id="ho_notes">${esc(cur?cur.notes||"":"")}</textarea></label><div id="ferr" class="err"></div>
+   <div class="btns"><button class="btn primary" id="ho_save">حفظ</button><button class="btn" data-close>إلغاء</button></div>`,1);
+  m.querySelector("#ho_save").onclick=async()=>{const its=list.map((i,ix)=>({name:i.name,qty:i.qty,ok:m.querySelector(`[data-ok="${ix}"]`).checked,note:m.querySelector(`[data-note="${ix}"]`).value.trim()}));
+    const mv=m.querySelector("#ho_meter").value;const row={contract_id:cid,kind,date:m.querySelector("#ho_date").value||today(),meter:mv===""?null:+mv,items:its,notes:m.querySelector("#ho_notes").value.trim()||null};
+    if(kind==="checkout"&&prevIn&&prevIn.meter!=null&&row.meter!=null&&row.meter<prevIn.meter){m.querySelector("#ferr").textContent="قراءة العداد أقل من قراءة الاستلام";return}
+    try{await saveRow("handovers",cur&&cur.id,row);closeModal();toast("تم الحفظ");openHandovers(cid)}catch(e){m.querySelector("#ferr").textContent=errMsg(e)}}}
+async function printHandover(cid,kind){const w=window.open("","_blank");try{
+  const c=(cache.contracts||[]).find(x=>x.id===cid)||await q(sb.from("contracts").select("*").eq("id",cid).single());const h=(await q(sb.from("handovers").select("*").eq("contract_id",cid).eq("kind",kind)))[0];
+  const l=kind==="checkin"?"محضر استلام شقة مفروشة":"محضر تسليم شقة مفروشة";
+  printHtml(l,`<h1>${l}</h1><div class="dmeta">${esc(CO().name)} · عقد رقم ${esc(c.no)} · التاريخ ${esc(h.date)}</div>
+   <p>${kind==="checkin"?"استلم":"سلّم"} السيد/ <b>${esc(c.tenant_name)}</b> الشقة <b>${esc(lname("apartments",c.apt_id))}</b> بالمحتويات الموضحة أدناه${h.meter!=null?`، وقراءة عداد الكهرباء <b>${esc(h.meter)}</b>`:""}.</p>
+   <table><thead><tr><th>الصنف</th><th>العدد</th><th>الحالة</th><th>ملاحظات</th></tr></thead><tbody>${h.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${esc(i.qty)}</td><td>${i.ok?"سليم":"فيه ملاحظة"}</td><td>${esc(i.note||"")}</td></tr>`).join("")}</tbody></table>
+   ${h.notes?`<p>ملاحظات: ${esc(h.notes)}</p>`:""}<div class="sigs"><div>عن الشركة</div><div>المستأجر<br>${esc(c.tenant_name)}</div></div>`,w)}catch(e){if(w)w.close();toast(errMsg(e),1)}}
+
+/* ---------- v3: cash count ---------- */
+function countForm(){const adm=isAdmin();formModal({title:"جرد الخزنة",values:{date:today(),cashbox_id:myBox()},fields:[...(adm?[{k:"cashbox_id",label:"الخزنة",type:"select",req:1,opts:boxOpts}]:[]),
+  {k:"counted",label:"المبلغ الموجود فعلاً (عدّ الفلوس)",type:"number",req:1},{k:"date",label:"التاريخ",type:"date",req:1},{k:"note",label:"ملاحظة",full:1}],
+  extraHtml:`<p class="sub">البرنامج هيقارن اللي عدّيته بالرصيد المسجّل لحد التاريخ ده، ويطلّع الفرق. تسوية الفرق بتبقى بموافقة مدير النظام.</p>`,
+  onSave:async out=>{if(out.counted==null||out.counted<0)throw new Error("اكتب المبلغ");if(!adm)delete out.cashbox_id;const r=await q(sb.from("cash_counts").insert(out).select("*").single());
+    return {after:()=>modal(`<h3>نتيجة الجرد رقم ${esc(r.no)}</h3><div class="tiles"><div class="tile"><span class="l">الرصيد في البرنامج</span><span class="v">${money(r.system_balance)}</span></div><div class="tile"><span class="l">اللي اتعدّ</span><span class="v">${money(r.counted)}</span></div><div class="tile ${+r.diff?"":"hero"}"><span class="l">الفرق</span><span class="v ${+r.diff<0?"neg":+r.diff>0?"pos":""}">${+r.diff===0?"مظبوط ✔":(+r.diff<0?"عجز ":"زيادة ")+money(Math.abs(r.diff))}</span></div></div><div class="btns"><button class="btn" data-close>تمام</button></div>`)}}})}
+
+/* ---------- v3: audit log ---------- */
+const TBL={contracts:"العقود",contract_commissions:"عمولات العقود",payments:"التحصيلات",fees:"الرسوم",deposits:"التأمينات",expenses:"المصروفات",payouts:"الصرف",cash_transfers:"تحويلات الخزن",cashboxes:"الخزن",cash_counts:"جرد الخزن",apartments:"الشقق",owners:"الملاك",partners:"الشركاء",employees:"الموظفين",tenants:"المستأجرين",attachments:"المستندات",maintenance:"الصيانة",handovers:"الاستلام والتسليم",apt_items:"جرد الشقق",app_settings:"الإعدادات",profiles:"المستخدمين"};
+const FLD={amount:"المبلغ",date:"التاريخ",no:"الرقم",status:"الحالة",note:"ملاحظة",notes:"ملاحظات",descr:"الوصف",category:"البند",name:"الاسم",title:"العنوان",tenant_name:"المستأجر",unit_price:"السعر",units:"المدة",start_date:"من",end_date:"إلى",deposit:"التأمين",company_pct:"نسبة الشركة",cashbox_id:"الخزنة",contract_id:"العقد",apt_id:"الشقة",employee_id:"الموظف",pct:"النسبة",type:"النوع",method:"الطريقة",fee_type:"نوع الرسوم",payer_name:"الدافع",blacklisted:"قائمة سوداء",perms:"الصلاحيات",is_admin:"مدير",active:"مفعّل",value:"القيمة",ownership:"الملكية",counted:"المعدود",cost:"التكلفة",meter:"العداد",opening_balance:"رصيد افتتاحي",to_cashbox:"إلى خزنة",from_cashbox:"من خزنة",reject_reason:"سبب الرفض",phone:"التليفون",nid:"الرقم القومي",default_pct:"نسبة العمولة",tenant_phone:"تليفون المستأجر",assigned_to:"المسؤول",details:"التفاصيل",charge_to:"التكلفة على",blacklist_reason:"سبب القائمة السوداء",priority:"الأولوية",kind:"النوع",person_id:"الشخص",rent_type:"نوع الإيجار",sign_date:"تاريخ التحرير",username:"اسم المستخدم",full_name:"الاسم",owner_id:"المالك",user_id:"المستخدم",address:"العنوان",nat:"الجنسية",tenant_nid:"الرقم القومي",reported_by:"المبلّغ",qty:"العدد"};
+const VAL={open:"مفتوح",settled:"اتسوّى",pending:"في الانتظار",approved:"معتمد",rejected:"مرفوض",confirmed:"تم الاستلام",in_progress:"جاري الشغل",done:"خلص",cancelled:"ملغي",owner:"الملاك / مالك",company:"الشركة",monthly:"شهري",daily:"يومي",in:"استلام",refund:"رد",employee:"موظف",partner:"شريك",urgent:"عاجل",normal:"عادي",low:"منخفض",checkin:"استلام",checkout:"تسليم"};
+const SKIP=new Set(["expense_id","person_id","owner_id","user_id","created_at","updated_at","approved_at","confirmed_at","settled_at","done_at","created_by","approved_by","confirmed_by","settled_by","id","tenant_id","items","system_balance","diff"]);
+function auditVal(k,v){if(v==null||v==="")return "—";if(k.endsWith("cashbox")||k==="cashbox_id")return boxName(v);if(k==="apt_id")return lname("apartments",v);if(k==="employee_id")return lname("employees",v);if(k==="assigned_to")return lname("users",v);
+  if(k==="person_id"||k==="owner_id")return lname("owners",v)!=="—"?lname("owners",v):String(v).slice(0,8);
+  if(typeof v==="object")return JSON.stringify(v).slice(0,80);if(typeof v==="boolean")return v?"نعم":"لا";if(VAL[v])return VAL[v];return String(v).slice(0,80)}
+function auditSummary(a){const o=a.old_data||{},n=a.new_data||{};
+  if(a.action==="update"){const ch=Object.keys(n).filter(k=>!SKIP.has(k)&&JSON.stringify(o[k])!==JSON.stringify(n[k]));return ch.map(k=>`<div><b>${esc(FLD[k]||k)}:</b> <span class="neg" style="text-decoration:line-through">${esc(auditVal(k,o[k]))}</span> ← <span class="pos">${esc(auditVal(k,n[k]))}</span></div>`).join("")||"<span class='muted'>—</span>"}
+  const d=a.action==="delete"?o:n;const keys=["no","name","title","tenant_name","date","amount","fee_type","category","status","username"].filter(k=>d[k]!=null&&d[k]!=="");
+  return keys.map(k=>`<span class="chip gray">${esc(FLD[k]||k)}: ${esc(auditVal(k,d[k]))}</span>`).join(" ")}
+V.audit=async()=>{const ft=S.af||"",fa=S.aa||"";let qq=sb.from("audit_log").select("*").gte("at",S.from+"T00:00:00").lte("at",addDays(S.to,1)+"T00:00:00").order("at",{ascending:false}).limit(500);
+  if(ft)qq=qq.eq("tbl",ft);if(fa)qq=qq.eq("action",fa);const rows=await q(qq);
+  const act={insert:["إضافة",""],update:["تعديل","warn"],delete:["حذف","neg"]};
+  return `<div class="sechead"><div><h2>سجل التعديلات</h2><p class="sub">كل إضافة أو تعديل أو حذف في البرنامج، مين عمله وإمتى. السجل ده محدش يقدر يعدّل فيه أو يمسحه. (آخر 500 حركة في الفترة)</p></div></div>
+  <div class="btns"><select id="af" style="width:auto"><option value="">كل الجداول</option>${Object.entries(TBL).map(([k,l])=>`<option value="${k}" ${ft===k?"selected":""}>${l}</option>`).join("")}</select>
+   <select id="aa" style="width:auto"><option value="">كل العمليات</option>${Object.entries(act).map(([k,[l]])=>`<option value="${k}" ${fa===k?"selected":""}>${l}</option>`).join("")}</select></div>
+  ${table([["الوقت"],["المستخدم"],["الجدول"],["العملية"],["التفاصيل"]],rows.map(a=>`<tr><td class="num">${esc(a.at.slice(0,16).replace("T"," "))}</td><td>${a.user_id?esc(lname("users",a.user_id)):"<span class='muted'>النظام</span>"}</td><td>${esc(TBL[a.tbl]||a.tbl)}</td><td><span class="chip ${act[a.action][1]}">${act[a.action][0]}</span></td><td class="wrap">${auditSummary(a)}</td></tr>`))}`};
+
+/* ---------- v3: owner portal ---------- */
+V.myowner=async()=>{const [lines,apts,aptSt]=await Promise.all([q(sb.rpc("my_owner_statement",{p_from:S.from,p_to:S.to})),q(sb.rpc("my_owner_apartments",{p_from:S.from,p_to:S.to})),Promise.resolve(q(sb.rpc("my_owner_apt_status"))).catch(()=>[])]);
+  const stRows=(aptSt||[]).map(a=>{const left=a.cur_end?dayDiff(today(),a.cur_end):0;const cls=a.status!=="rented"?"st-empty":left<=7?"st-ending":"st-rented";const chip=a.status!=="rented"?`<span class="chip neg">فاضية</span>`:left<=7?`<span class="chip warn">مؤجرة · تنتهي بعد ${Math.max(left,0)} يوم</span>`:`<span class="chip ok">مؤجرة</span>`;return `<tr class="${cls}"><td><b>${esc(a.apt_name)}</b></td><td>${chip}</td><td>${a.cur_start?`${dStr(a.cur_start)} ← ${dStr(a.cur_end)}<div class="sub">${a.cur_days} ${a.cur_type==="daily"?"ليلة":"يوم"} · باقي ${Math.max(dayDiff(today(),a.cur_end),0)} يوم</div>`:"—"}</td><td>${a.next_start?`${dStr(a.next_start)} ← ${dStr(a.next_end)}<div class="sub">${a.next_days} يوم</div>`:"—"}</td></tr>`});
+  const op=lines.find(l=>l.kind==="opening");const rest=lines.filter(l=>l.kind!=="opening");let bal=+(op?op.amount:0),inc=0,out=0,paid=0;
+  const trs=rest.map(l=>{bal+=+l.amount;l.amount>0?inc+=+l.amount:out-=+l.amount;if(l.kind==="payout")paid-=+l.amount;return `<tr><td>${dStr(l.d)}</td><td class="wrap">${esc(l.descr)}</td><td class="amt">${l.amount>0?money(l.amount):""}</td><td class="amt">${l.amount<0?money(-l.amount):""}</td><td class="amt">${sgn(bal)}</td></tr>`});
+  cache.stmt={party:"owner",name:(S.L.owners[0]||{}).name||S.profile.full_name,opening:op?+op.amount:0,rest,inc,out,closing:bal};
+  return `<div class="sechead"><div><h2>أهلاً ${esc(S.profile.full_name||"")}</h2><p class="sub">كشف حسابك من ${dStr(S.from)} إلى ${dStr(S.to)}. غيّر الفترة من فوق.</p></div><button class="btn" data-act="printStmt">طباعة الكشف</button></div>
+  <div class="tiles"><div class="tile"><span class="l">رصيد أول المدة</span><span class="v">${sgn(op?op.amount:0)}</span></div><div class="tile"><span class="l">نصيبك من الإيجار</span><span class="v pos">${money(inc)}</span></div><div class="tile"><span class="l">إصلاحات ومدفوع لك</span><span class="v">${money(out)}</span></div><div class="tile hero"><span class="l">المستحق لك</span><span class="v">${money(bal)}</span></div></div>
+  ${stRows.length?`<div class="panel"><h3>حالة شققك الآن</h3><div class="legend"><span><i style="background:var(--pos)"></i>مؤجرة</span><span><i style="background:var(--warn)"></i>تنتهي خلال 7 أيام</span><span><i style="background:var(--neg)"></i>فاضية</span></div>${table([["الشقة"],["الحالة"],["الإيجار الحالي (من ← إلى)"],["الحجز القادم"]],stRows)}</div>`:""}
+  <div class="panel"><h3>شققك</h3>${table([["الشقة"],["نسبتك"],["أيام مؤجرة"],["الإشغال"],["المحصل من الإيجار","amt"],["نصيب الملاك","amt"],["نصيبك","amt"]],apts.map(a=>`<tr><td>${esc(a.apt_name)}</td><td class="num">${+a.my_pct}%</td><td class="num">${a.rented_days} / ${a.period_days}</td><td class="num">${+a.occupancy}%</td><td class="amt">${money(a.collected)}</td><td class="amt">${money(a.owners_share)}</td><td class="amt"><b>${money(a.my_share)}</b></td></tr>`))}</div>
+  <div class="panel"><h3>كشف الحساب</h3><div class="tbl-wrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th class="amt">لك</th><th class="amt">عليك / مدفوع</th><th class="amt">الرصيد</th></tr></thead><tbody><tr><td>${dStr(S.from)}</td><td>رصيد أول المدة</td><td class="amt">${+(op?op.amount:0)>0?money(op.amount):""}</td><td class="amt">${+(op?op.amount:0)<0?money(-op.amount):""}</td><td class="amt">${sgn(op?op.amount:0)}</td></tr>${trs.join("")}</tbody>
+  <tfoot><tr><td colspan="2">الإجمالي ورصيد آخر المدة</td><td class="amt">${money(inc+Math.max(op?+op.amount:0,0))}</td><td class="amt">${money(out+Math.max(-(op?+op.amount:0),0))}</td><td class="amt">${sgn(bal)}</td></tr></tfoot></table></div></div>`};
+function ownerWaText(){const s=cache.stmt;const rent=s.rest.filter(l=>l.kind==="rent").reduce((a,l)=>a+(+l.amount),0),exp=-s.rest.filter(l=>l.kind==="expense").reduce((a,l)=>a+(+l.amount),0),pay=-s.rest.filter(l=>l.kind==="payout").reduce((a,l)=>a+(+l.amount),0);
+  return `السلام عليكم أ/ ${s.name}\nكشف حسابكم من ${S.from} إلى ${S.to}:\n• رصيد أول المدة: ${moneyT(s.opening)}\n• نصيبكم من الإيجار: ${moneyT(rent)}\n• إصلاحات: ${moneyT(exp)}\n• المدفوع لكم: ${moneyT(pay)}\n• الرصيد المستحق لكم: ${moneyT(s.closing)}\nالكشف التفصيلي متاح عند الطلب.\n${CO().name}`}
+
+/* ---------- account ---------- */
+function accountForm(){const m=modal(`<div class="modal-h"><h3>حسابي</h3><button class="btn sm" data-close>إغلاق</button></div>
+  <p>اسم المستخدم: <b class="num">${esc(S.profile.username)}</b></p>
+  <label class="f">باسورد جديد<input id="np1" type="password" dir="ltr" autocomplete="new-password"></label><label class="f">تأكيد الباسورد<input id="np2" type="password" dir="ltr" autocomplete="new-password"></label>
+  <div id="ferr" class="err"></div><div class="btns"><button class="btn primary" id="fsave">تغيير الباسورد</button><button class="btn" data-close>إلغاء</button></div>`);
+  m.querySelector("#fsave").onclick=async()=>{const a=m.querySelector("#np1").value,b=m.querySelector("#np2").value;const er=m.querySelector("#ferr");
+    if(a.length<6){er.textContent="الباسورد لازم 6 حروف على الأقل";return}if(a!==b){er.textContent="الباسورد والتأكيد مش زي بعض";return}
+    const {error}=await sb.auth.updateUser({password:a});if(error){er.textContent=errMsg(error);return}closeModal();toast("تم تغيير الباسورد")}}
+
+/* ---------- actions ---------- */
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;const {act,id,t}=b.dataset;
+  try{
+  if(act==="tab"){S.tab=b.dataset.tab;store.set("dk.tab",S.tab);drawTabs();$("#main").innerHTML="";await drawTab();scrollTo(0,0)}
+  else if(act==="reload")await reloadAll();
+  else if(act==="logout")await logout();
+  else if(act==="account")accountForm();
+  else if(act==="new")openEntity(t,null);
+  else if(act==="edit"){if(t==="contracts")return openContract((cache.contracts||[]).find(x=>x.id===id));if(t==="fees"){const r=await q(sb.from("fees").select("*").eq("id",id).single());return openFee(r)}if(t==="payments"){const r=await q(sb.from("payments").select("*").eq("id",id).single());return openPayment(r)}
+    const r=await q(sb.from(t).select("*").eq("id",id).single());openEntity(t,r)}
+  else if(act==="del"){confirmBox("تأكيد الحذف؟",()=>delRow(t,id))}
+  else if(act==="newContract")await openContract(null);
+  else if(act==="newPayment")await openPayment(null);
+  else if(act==="pay")await openPayment(null,id);
+  else if(act==="newExpense")openExpense(null);
+  else if(act==="newAdj")openAdj();
+  else if(act==="paySalary")openExpense({type:"company",category:b.dataset.kind,pay_month:(S.repMonth||S.from.slice(0,7))+"-01"});
+  else if(act==="editExpense")openExpense((cache.expenses||[]).find(x=>x.id===id));
+  else if(act==="approve"){const d=await q(sb.from("expenses").update({status:"approved",reject_reason:null}).eq("id",id).select("id"));if(!d.length)throw new Error("ليس لديك صلاحية الاعتماد");toast("تم اعتماد المصروف");await reloadAll()}
+  else if(act==="reject"){formModal({title:"رفض المصروف",fields:[{k:"reason",label:"سبب الرفض",full:1}],onSave:async out=>{const d=await q(sb.from("expenses").update({status:"rejected",reject_reason:out.reason}).eq("id",id).select("id"));if(!d.length)throw new Error("ليس لديك صلاحية")}})}
+  else if(act==="lease"){const c=(cache.contracts||[]).find(x=>x.id===id);let a=null;try{a=await q(sb.from("apartments").select("*").eq("id",c.apt_id).maybeSingle())}catch(err){}showDoc(`عقد إيجار ${c.no}`,leaseDoc(c,a))}
+  else if(act==="mgmt"){const a=(cache.apartments||[]).find(x=>x.id===id);let ow=[];try{ow=await q(sb.from("owners").select("*"))}catch(err){}showDoc(`عقد إدارة ${a.name}`,mgmtDoc(a,ow,today()))}
+  else if(act==="payout")openPayout(b.dataset.kind,id,+b.dataset.bal||0);
+  else if(act==="sel"){S.sel[b.dataset.key]=id;await drawTab();if(id){const s=$("#stmt");s&&s.scrollIntoView({block:"start"})}}
+  else if(act==="goowner"){S.sel.owner=id;S.tab="owners";drawTabs();await drawTab()}
+  else if(act==="printStmt"){const s=cache.stmt;const lbl={owner:"مالك",employee:"موظف",partner:"شريك"}[s.party];let bal=s.opening;
+    const rows=s.rest.map(l=>{bal+=+l.amount;return `<tr><td>${esc(l.d)}</td><td>${esc(l.descr)}</td><td class="amt">${l.amount>0?moneyT(l.amount):""}</td><td class="amt">${l.amount<0?moneyT(-l.amount):""}</td><td class="amt">${moneyT(bal)}</td></tr>`}).join("");
+    printHtml(`كشف حساب ${s.name}`,`<h1>كشف حساب ${lbl}: ${esc(s.name)}</h1><div class="dmeta">${esc(CO().name)} · من ${esc(S.from)} إلى ${esc(S.to)}</div><table><thead><tr><th>التاريخ</th><th>البيان</th><th>له</th><th>عليه</th><th>الرصيد</th></tr></thead><tbody><tr><td>${esc(S.from)}</td><td>رصيد أول المدة</td><td class="amt">${s.opening>0?moneyT(s.opening):""}</td><td class="amt">${s.opening<0?moneyT(-s.opening):""}</td><td class="amt">${moneyT(s.opening)}</td></tr>${rows}<tr><th colspan="2">إجمالي الفترة ورصيد آخر المدة</th><th class="amt">${moneyT(s.inc+Math.max(s.opening,0))}</th><th class="amt">${moneyT(s.out+Math.max(-s.opening,0))}</th><th class="amt">${moneyT(s.closing)}</th></tr></tbody></table>`)}
+  else if(act==="shares")sharesForm();
+  else if(act==="rcpt")printReceipt(b.dataset.kind,id);
+  else if(act==="sched")await openSchedule(id);
+  else if(act==="payInst"){closeModal();await openPayment(null,id);const a=$("#f_amount");if(a)a.value=b.dataset.amt}
+  else if(act==="permit"){const c=(cache.contracts||[]).find(x=>x.id===id);if(c){closeModal();printPermit(c)}}
+  else if(act==="cMore"){const c=(cache.contracts||[]).find(x=>x.id===id);const canFee=flag("receive")&&lvl("fees")>=2;
+    modal(`<div class="modal-h"><h3>عقد ${esc(c.no)} — ${esc(c.tenant_name)}</h3><button class="btn sm" data-close>إغلاق</button></div><div class="actgrid">
+     ${canFee?`<button class="btn" data-act="feeFor" data-id="${id}">تحصيل رسوم</button>`:""}<button class="btn" data-act="deposits" data-id="${id}">التأمين</button><button class="btn" data-act="handovers" data-id="${id}">الاستلام والتسليم</button><button class="btn" data-act="permit" data-id="${id}">إذن استلام (للحارس)</button>
+     ${c.tenant_phone?waBtn(c.tenant_phone,`السلام عليكم أ/ ${c.tenant_name}\n${CO().name}`,"مراسلة واتساب"):""}${lvl("contracts")>=2?`<button class="btn" data-act="renew" data-id="${id}">تجديد العقد</button>`:""}
+     ${c.tenant_id?`<button class="btn" data-act="tenant" data-id="${c.tenant_id}">ملف المستأجر</button>`:""}${lvl("contracts")>=3?`<button class="btn" data-act="edit" data-t="contracts" data-id="${id}">تعديل</button>`:""}${lvl("contracts")>=4?`<button class="btn danger" data-act="del" data-t="contracts" data-id="${id}">حذف</button>`:""}</div>`)}
+  else if(act==="renew"){closeModal();renewContract(id)}
+  else if(act==="earlyTerm")await openEarlyTermForm(id)
+  else if(act==="handovers"){await openHandovers(id)}
+  else if(act==="hoForm")await handoverForm(id,b.dataset.kind);
+  else if(act==="hoPrint")await printHandover(id,b.dataset.kind);
+  else if(act==="items")await openItems(id);
+  else if(act==="itemDel"){await q(sb.from("apt_items").delete().eq("id",id));await openItems(b.dataset.apt)}
+  else if(act==="calMove"){const d=+b.dataset.d;if(!d)S.calMonth=today().slice(0,7);else{const [y,mo]=S.calMonth.split("-").map(Number);const x=new Date(y,mo-1+d,1);S.calMonth=`${x.getFullYear()}-${pad(x.getMonth()+1)}`}await drawTab()}
+  else if(act==="calOpen")calContractModal(id);
+  else if(act==="calNew"){const ds=b.dataset.d;await openContract(null,{apt_id:b.dataset.apt,start_date:ds,company_pct:((S.L.apartments||[]).find(a=>a.id===b.dataset.apt)||{}).company_pct})}
+  else if(act==="tenant")await openTenant(id);
+  else if(act==="newTenant")tenantForm(null);
+  else if(act==="editTenant")tenantForm((cache.tenants||[]).find(x=>x.id===id));
+  else if(act==="docView")await viewDoc(id);
+  else if(act==="docDel"){confirmBox("حذف المستند ده؟",async()=>{try{await q(sb.from("attachments").delete().eq("id",id));toast("تم الحذف");openTenant(b.dataset.tenant)}catch(err){toast(errMsg(err),1)}})}
+  else if(act==="mNew")maintForm(null);
+  else if(act==="mNewApt")maintForm(null,id);
+  else if(act==="mEdit")maintForm((cache.maint||[]).find(x=>x.id===id));
+  else if(act==="mFilter"){S.mf=b.dataset.f;await drawTab()}
+  else if(act==="mStart"){await q(sb.from("maintenance").update({status:"in_progress"}).eq("id",id).select("id"));toast("تمام");await reloadAll()}
+  else if(act==="mDone")maintDone((cache.maint||[]).find(x=>x.id===id));
+  else if(act==="countNew")countForm();
+  else if(act==="countSettle"){const d=+b.dataset.diff;confirmBox(`تسوية ${d<0?"عجز":"زيادة"} ${moneyT(Math.abs(d))}؟`,async()=>{try{const r=await q(sb.from("cash_counts").update({status:"settled"}).eq("id",id).select("id"));if(!r.length)throw new Error("ليس لديك صلاحية");toast("تمت التسوية");await reloadAll()}catch(err){toast(errMsg(err),1)}},"الرصيد في البرنامج هيتعدل عشان يطابق اللي اتعدّ فعلاً. لو العجز على الموظف سجّله بعد كده كمصروف أو خصم.")}
+  else if(act==="saveLock"){const v=$("#s_lock").value;if(!v){toast("اختار التاريخ",1);return}confirmBox(`قفل كل الحسابات لحد ${v}؟`,async()=>{try{await q(sb.from("app_settings").update({value:{until:v}}).eq("key","lock"));toast("تم القفل");await reloadAll()}catch(err){toast(errMsg(err),1)}},"الموظفين مش هيقدروا يضيفوا أو يعدّلوا أي حاجة قبل التاريخ ده. انت (المدير) هتقدر.")}
+  else if(act==="clearLock"){await q(sb.from("app_settings").update({value:{}}).eq("key","lock"));toast("اتلغى القفل");await reloadAll()}
+  else if(act==="newFee")await openFee(null);
+  else if(act==="feeFor")await openFee(null,id);
+  else if(act==="deposits")await openDeposits(id);
+  else if(act==="newTransfer")transferForm();
+  else if(act==="newBox")await boxForm(null);
+  else if(act==="editBox")await boxForm(id);
+  else if(act==="selBox"){S.sel.box=id;await drawTab();const st=$("#stmt");st&&st.scrollIntoView({block:"start"})}
+  else if(act==="trOk"){const t=(cache.transfers||[]).find(x=>x.id===id);confirmBox(`تأكيد استلام ${moneyT(t.amount)} من ${boxName(t.from_cashbox)}؟`,async()=>{try{const d=await q(sb.from("cash_transfers").update({status:"confirmed"}).eq("id",id).select("id"));if(!d.length)throw new Error("ليس لديك صلاحية التأكيد");toast("تم تأكيد الاستلام");await reloadAll()}catch(err){toast(errMsg(err),1)}},"اتأكد إنك عدّيت المبلغ واستلمته فعلاً. بعد التأكيد مينفعش ترجع فيه.")}
+  else if(act==="trNo"){formModal({title:"رفض التحويل",fields:[{k:"reason",label:"سبب الرفض",full:1,req:1}],onSave:async out=>{const d=await q(sb.from("cash_transfers").update({status:"rejected",reject_reason:out.reason}).eq("id",id).select("id"));if(!d.length)throw new Error("ليس لديك صلاحية")}})}
+  else if(act==="trCancel"){confirmBox("إلغاء التحويل ده؟",()=>delRow("cash_transfers",id),"التحويل لسه متأكدش، فالإلغاء مش هيأثر على أي رصيد.")}
+  else if(act==="boxPrint"||act==="boxCsv"){const {box,mv}=cache.boxStmt;let bal=+box.opening;const cols=[{h:"التاريخ"},{h:"المستند"},{h:"البيان"},{h:"وارد",t:"money"},{h:"منصرف",t:"money"},{h:"الرصيد",t:"money"},{h:"بواسطة"}];
+    const rows=[[S.from,"","رصيد أول المدة","","",+box.opening,""],...mv.map(x=>{bal+=+x.amount;return [x.d,x.doc,x.descr,x.amount>0?+x.amount:"",x.amount<0?-x.amount:"",r2(bal),x.by_name||""]})];
+    const r={title:"حركة "+box.name,cols,rows,foot:["الإجمالي","","",+box.inc,-box.outg,+box.closing,""]};
+    if(act==="boxPrint")printHtml(r.title,reportPrintHtml(r));else exportCsv(`shoqaq-cashbox-${S.from}_${S.to}`,cols,rows,r.foot)}
+  else if(act==="repPrint"){const r=cache.report;printHtml(r.title,reportPrintHtml(r))}
+  else if(act==="repCsv"){const r=cache.report;exportCsv(`shoqaq-${S.rep}-${S.from}_${S.to}`,r.cols,r.rows,r.foot)}
+  else if(act==="newUser")userForm(null);
+  else if(act==="editUser")userForm((cache.users||[]).find(x=>x.id===id));
+  else if(act==="resetPw"){const u=(cache.users||[]).find(x=>x.id===id);formModal({title:`باسورد جديد لـ ${esc(u.full_name||u.username)}`,fields:[{k:"pw",label:"الباسورد الجديد",req:1}],onSave:async out=>{await q(sb.rpc("admin_set_password",{p_uid:id,p_password:out.pw}))}})}
+  else if(act==="delUser"){const u=(cache.users||[]).find(x=>x.id===id);confirmBox(`حذف المستخدم ${u.full_name||u.username}؟`,async()=>{try{await q(sb.rpc("admin_delete_user",{p_uid:id}));toast("تم الحذف");await reloadAll()}catch(err){toast(errMsg(err),1)}},"هيتمنع من الدخول نهائياً. العمليات اللي سجلها هتفضل موجودة. لو عايز توقفه مؤقتاً استخدم \"الحساب مفعّل\" بدل الحذف.")}
+  else if(act==="saveExpLimit"){const v=+($("#s_explim").value||0);if(v<0){toast("المبلغ غلط",1);return}await q(sb.from("app_settings").update({value:{amount:v}}).eq("key","expense_limit"));toast("تم الحفظ");await reloadAll()}
+  else if(act==="saveCompany"){const o={};["name","rep","cr","city","address","payDays","kwh"].forEach(k=>o[k]=$("#s_"+k).value.trim());await q(sb.from("app_settings").update({value:o}).eq("key","company"));toast("تم الحفظ");await reloadAll();shell();await drawTab()}
+  else if(act==="backup"){const out={exported:new Date().toISOString()};for(const tb of ["app_settings","owners","apartments","employees","partners","contracts","contract_commissions","payments","fees","deposits","expenses","payouts","cashboxes","cash_transfers","cash_counts","payroll_adj","tenants","attachments","maintenance","apt_items","handovers","profiles"])out[tb]=await q(sb.from(tb).select("*"));
+    downloadBlob(new Blob([JSON.stringify(out,null,1)],{type:"application/json"}),`shoqaq-backup-${today()}.json`);toast("تم تحميل النسخة")}
+  }catch(err){toast(errMsg(err),1)}
+});
+
+boot().catch(e=>{$("#app").innerHTML=`<div class="center"><div class="authbox"><h1>دفتر الشقق</h1><p class="err">${esc(errMsg(e))}</p></div></div>`});
+})();
+</script>
+</body>
+</html>
